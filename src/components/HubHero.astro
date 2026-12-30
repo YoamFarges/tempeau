@@ -2,6 +2,7 @@
 // Hub hero (home, seas, countries, regions, months): a photo banner with the title, then the answer
 // (freshness, figure, gauge, warmest places) next to the map. The map stays in the page flow, never full screen.
 // No ad ever sits on the map (.claude/skills/ux-tempeau/SKILL.md).
+// Default slot: optional content between the banner and the figure (the month picker and an ad on the months index).
 import Map from './Map.astro';
 import Breadcrumbs, { type Crumb } from './Breadcrumbs.astro';
 import TempPill from './TempPill.astro';
@@ -42,6 +43,8 @@ const t = T(lang);
     </div>
     {image && <PhotoCredit photo={image} lang={lang} />}
   </div>
+
+  {Astro.slots.has('default') && <div class="hub-between"><slot /></div>}
 
   <div class="hub-body">
     <div class="hub-info">

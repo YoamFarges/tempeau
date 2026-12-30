@@ -4,6 +4,7 @@
 // The language switcher is a <details> (works without JS) linking to the same page in each language.
 import { navData, monthUrl, sectionUrl, homeUrl, spotIn, spotUrl, CURRENT_MONTH } from '../lib/data';
 import { SEGMENTS } from '../i18n/places';
+import { BULLETIN_TEXT } from '../i18n/bulletin';
 import { T, LANGS, LANG_META, type Lang } from '../i18n';
 import TempPill from './TempPill.astro';
 
@@ -11,6 +12,8 @@ interface Props { lang: Lang; alts: Partial<Record<Lang, string>> }
 const { lang, alts } = Astro.props;
 const t = T(lang);
 const { seas, countries } = navData(lang);
+const mainCountries = countries.filter((c) => c.main);
+const otherCountries = countries.filter((c) => !c.main);
 const seg = SEGMENTS[lang];
 const path = Astro.url.pathname;
 // Main sections, like the travel sites people know: by country, by month, by sea. Each opens a panel on hover/focus
@@ -19,8 +22,9 @@ const rest = path.slice(lang.length + 1); // "/mers/atlantique/"
 const isMonth = new RegExp(`(^|/)${seg.months}/|^/${seg.seas}/[^/]+/[a-z]+/$`).test(rest);
 const isSea = !isMonth && rest.startsWith(`/${seg.seas}/`);
 const isGuide = rest.startsWith(`/${seg.guides}/`);
+const isBulletin = rest.startsWith(`/${seg.bulletin}/`);
 const fixed = [seg.legal, seg.privacy, seg.credits].map((s) => `/${s}/`);
-const isCountry = !isMonth && !isSea && !isGuide && rest !== '/' && !fixed.includes(rest);
+const isCountry = !isMonth && !isSea && !isGuide && !isBulletin && rest !== '/' && !fixed.includes(rest);
 
 // Shown in the search while the field is empty: places people look up most (French ids, the same in every language).
 const POPULAR: Record<Lang, string[]> = {
@@ -39,7 +43,10 @@ const strings = { ...t.ui.search, none: t.ui.search.none('%s'), far: t.ui.search
       <div class="nav-item">
         <a href={sectionUrl(lang, 'countries')} aria-current={isCountry ? 'true' : undefined}>{t.ui.countries}</a>
         <div class="nav-panel nav-panel-wide">
-          <ul class="menu-list two">{countries.map((c) => <li><a href={c.url}><span>{c.name}</span><TempPill t={c.avg} lang={lang} /></a></li>)}</ul>
+          <p class="menu-sub">{t.ui.popularCountries}</p>
+          <ul class="menu-list two menu-main">{mainCountries.map((c) => <li><a href={c.url}><span>{c.name}</span><TempPill t={c.avg} lang={lang} /></a></li>)}</ul>
+          <p class="menu-sub menu-sub-rest">{t.ui.otherCountries}</p>
+          <ul class="menu-list two">{otherCountries.map((c) => <li><a href={c.url}><span>{c.name}</span><TempPill t={c.avg} lang={lang} /></a></li>)}</ul>
           <a class="nav-panel-all" href={sectionUrl(lang, 'countries')}>{t.ui.allCountries}</a>
         </div>
       </div>
@@ -58,6 +65,7 @@ const strings = { ...t.ui.search, none: t.ui.search.none('%s'), far: t.ui.search
         </div>
       </div>
       <div class="nav-item"><a href={sectionUrl(lang, 'guides')} aria-current={isGuide ? 'true' : undefined}>{t.ui.guides}</a></div>
+      <div class="nav-item"><a href={sectionUrl(lang, 'bulletin')} aria-current={isBulletin ? 'true' : undefined}>{BULLETIN_TEXT[lang].name}</a></div>
     </nav>
     <div class="header-actions">
       <a href="#pied" class="search-btn" data-open-search>
@@ -108,8 +116,13 @@ const strings = { ...t.ui.search, none: t.ui.search.none('%s'), far: t.ui.search
     {t.ui.searchCity}
   </button>
   <p class="menu-title"><a href={sectionUrl(lang, 'countries')}>{t.ui.countries}</a></p>
+  <p class="menu-sub">{t.ui.popularCountries}</p>
+  <ul class="menu-list two menu-main">
+    {mainCountries.map((c) => <li><a href={c.url}><span>{c.name}</span><TempPill t={c.avg} lang={lang} /></a></li>)}
+  </ul>
+  <p class="menu-sub menu-sub-rest">{t.ui.otherCountries}</p>
   <ul class="menu-list two">
-    {countries.map((c) => <li><a href={c.url}><span>{c.name}</span><TempPill t={c.avg} lang={lang} /></a></li>)}
+    {otherCountries.map((c) => <li><a href={c.url}><span>{c.name}</span><TempPill t={c.avg} lang={lang} /></a></li>)}
   </ul>
   <p class="menu-title"><a href={sectionUrl(lang, 'months')}>{t.ui.months}</a></p>
   <ul class="nav-months">
@@ -121,6 +134,7 @@ const strings = { ...t.ui.search, none: t.ui.search.none('%s'), far: t.ui.search
   </ul>
   <p class="menu-title">{t.ui.further}</p>
   <ul class="menu-list">
+    <li><a href={sectionUrl(lang, 'bulletin')}><span>{BULLETIN_TEXT[lang].indexH1}</span></a></li>
     <li><a href={sectionUrl(lang, 'guides')}><span>{t.ui.guidesLink}</span></a></li>
   </ul>
 </dialog>

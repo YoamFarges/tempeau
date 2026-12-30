@@ -1,4 +1,6 @@
 ---
+import { bulletins, bulletinUrl, bulletinsUrl } from '../lib/bulletin';
+import { BULLETIN_TEXT } from '../i18n/bulletin';
 import Base from '../layouts/Base.astro';
 import MapView from '../components/Map.astro';
 import Gauge from '../components/Gauge.astro';
@@ -40,6 +42,9 @@ const avgNow = average(spots), avgNormal = averageNormal(spots);
 const gap = avgNow != null && avgNormal != null ? avgNow - avgNormal : null;
 const guides = (await getCollection('guides')).filter((g) => g.id.startsWith(`${lang}/`)).slice(0, 3);
 const med = seaForms('mediterranee', lang).short;
+// The latest weekly bulletin, linked from the home page so that search engines find each new one at once.
+const week = bulletins[0], bx = BULLETIN_TEXT[lang];
+const weekDate = week && new Intl.DateTimeFormat(LANG_META[lang].intl, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${week.date}T12:00:00Z`));
 
 const org = { '@type': 'Organization', name: 'SeaTemp', url: new URL('/', Astro.site).href, logo: new URL('/favicon.svg', Astro.site).href, areaServed: 'Europe' };
 const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'SeaTemp', alternateName: 'seatemp.eu', url: new URL(`/${lang}/`, Astro.site).href, inLanguage: LANG_META[lang].intl, publisher: org }];
@@ -111,6 +116,18 @@ const photo = groupPhoto(spots);
       {countryAvg.map((c) => <li><a href={countryUrl(c)}><span>{c.name} <small class="muted">{t.places(c.spots.length)}</small></span><TempPill t={c.avg} decimals lang={lang} /></a></li>)}
     </ul>
   </section>
+
+  {week && (
+    <section class="section">
+      <div class="section-head row">
+        <h2>{bx.homeTitle}</h2>
+        <a href={bulletinsUrl(lang)}>{bx.all}</a>
+      </div>
+      <ul class="guide-list">
+        <li><a href={bulletinUrl(lang, week.date)}><strong>{bx.item(weekDate)}</strong><span>{bx.lead(t.num(week.europe.avg, 1), week.europe.n.toLocaleString(LANG_META[lang].intl), week.europe.d7, week.europe.anom, (v) => t.num(v, 1))}</span></a></li>
+      </ul>
+    </section>
+  )}
 
   <section class="section">
     <div class="section-head row">

@@ -12,7 +12,8 @@ import AffiliateStay from '../components/AffiliateStay.astro';
 import PhotoCredit from '../components/PhotoCredit.astro';
 import {
   climateOf, nearby, seaName, seaForms, latestSst, satelliteSst, afternoon, forecastDays, waterNow, normalNow, normalOn, trend7, recentDaily, monthlyHistory,
-  spotUrl, regionUrl, countryUrl, seaUrl, homeUrl, mapPoints, photoNear, photoSrc, CURRENT_MONTH, deptOf, deptUrl, seaMonthUrl, type Spot,
+  spotUrl, regionUrl, countryUrl, seaUrl, homeUrl, mapPoints, photoNear, photoSrc, CURRENT_MONTH, deptOf, deptUrl, seaMonthUrl,
+  regionOf, hasRegionMonths, regionMonthUrl, type Spot,
 } from '../lib/data';
 import { tempColor } from '../lib/format';
 import { seaChart } from '../lib/svgChart';
@@ -65,7 +66,8 @@ const chart = seaChart({
   normalWord: t.ui.chart.normalWord,
 });
 const near = nearby(spot, 10);
-const title = t.spot.title(at, water != null ? t.num(water) : null);
+const title = t.spot.title(at);
+const region = regionOf(spot);
 const description = prose.spotDescription(spot);
 ---
 <Base lang={lang} alts={alts} title={title} description={description} jsonLd={[breadcrumbLd(crumbs, Astro.site!), placeLd({ ...spot, url: spotUrl(spot) }, Astro.site!), faqLd(faq)]} image={pic?.photo}>
@@ -200,6 +202,7 @@ const description = prose.spotDescription(spot);
             <li class="plain"><a href={regionUrl(spot)}>{t.waterIn(t.inRegion(spot.region, spot.countryKey))}</a><span></span></li>
             <li class="plain"><a href={countryUrl(spot)}>{t.waterIn(t.inPlace(spot.country))}</a><span></span></li>
             <li class="plain"><a href={seaUrl(spot.sea, lang)}>{t.seaTitle(sea)}</a><span></span></li>
+            {hasRegionMonths(region) && <li class="plain"><a href={regionMonthUrl(region, CURRENT_MONTH)}>{t.spot.seaMonth(region.name, t.months[CURRENT_MONTH])}</a><span></span></li>}
             <li class="plain"><a href={seaMonthUrl(spot.sea, CURRENT_MONTH, lang)}>{t.spot.seaMonth(sea.short, t.months[CURRENT_MONTH])}</a><span></span></li>
           </ol>
         </div>

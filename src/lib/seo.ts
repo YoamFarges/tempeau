@@ -21,7 +21,7 @@ export function faqLd(items: { q: string; a: string }[]) {
 export function placeLd(p: { name: string; lat: number; lon: number; country: string; url: string }, site: URL) {
   return {
     '@context': 'https://schema.org',
-    '@type': 'Beach',
+    '@type': 'Place', // a town or a stretch of coast, not one beach
     name: p.name,
     url: new URL(p.url, site).href,
     geo: { '@type': 'GeoCoordinates', latitude: p.lat, longitude: p.lon },

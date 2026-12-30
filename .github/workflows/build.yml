@@ -50,13 +50,21 @@ jobs:
         continue-on-error: true
         run: npx tsx scripts/fetch-sst.ts
 
+      # Once a week (Thursday, or later if that run failed): freeze the week's figures in data/bulletins/ for the bulletin page.
+      # Any other day the script does nothing.
+      - name: Write the weekly bulletin
+        continue-on-error: true
+        run: npx tsx scripts/build-bulletin.ts
+
       # NOAA publishes once a day: most runs have nothing new to commit.
       - name: Commit refreshed data
+        id: data
         run: |
-          if ! git diff --quiet data/sst.json; then
+          git add data/sst.json data/bulletins
+          if ! git diff --cached --quiet; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/sst.json
             git commit -m "data: refresh sea temperatures [skip ci]"
             git push
           fi
@@ -75,3 +83,10 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler@4 pages deploy dist --project-name=tempeau --branch=main --commit-dirty=true
+
+      # Once a day (when NOAA's new measurement came in) and after a code push: tell Bing and the other IndexNow engines
+      # which pages changed. Not on the other hourly runs. Never blocks: the site is already online.
+      - name: Notify search engines (IndexNow)
+        if: steps.data.outputs.changed == 'true' || github.event_name == 'push'
+        continue-on-error: true
+        run: npx tsx scripts/indexnow.ts

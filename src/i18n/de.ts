@@ -45,6 +45,10 @@ export const de: Dict = {
     const time = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' }).format(d);
     return `Aktualisiert am ${day} um ${time} Uhr`;
   },
+  /** Freshness pill once the browser knows the time: `ago` comes from Intl.RelativeTimeFormat ("il y a 12 minutes"). */
+  updatedAgo: (ago: string) => `Aktualisiert ${ago}`,
+  /** Line under the pill, from the `updated` text: the date and time of the data. */
+  dataFrom: (s: string) => s.replace('Aktualisiert am', 'Daten vom'),
   longDate: (d: Date) => d.toLocaleDateString('de-DE', { dateStyle: 'long' }),
   ccLang: 'de',
 
@@ -87,6 +91,8 @@ export const de: Dict = {
     months: 'Monat für Monat',
     seas: 'Meere',
     guides: 'Ratgeber',
+    popularCountries: 'Am beliebtesten',
+    otherCountries: 'Weitere Länder',
     allCountries: 'Alle Länder, Monat für Monat →',
     allMonths: 'Der Kalender für ganz Europa →',
     allSeas: 'Alle Meere →',
@@ -200,7 +206,7 @@ export const de: Dict = {
     howTo: 'So liest man diese Temperaturen',
   },
   spot: {
-    title: (at: string, w: string | null) => T60(`Wassertemperatur ${at} heute${w ? `: ${w}°C` : ''} | SeaTemp`, `Wassertemperatur ${at} heute${w ? `: ${w}°C` : ''}`, `Wassertemperatur ${at}${w ? `: ${w}°C` : ''}`),
+    title: (at: string) => T60(`Wassertemperatur ${at} heute und 7-Tage-Vorhersage`, `Wassertemperatur ${at} heute | SeaTemp`, `Wassertemperatur ${at} heute`, `Wassertemperatur ${at}`),
     h1: (at: string) => `Wassertemperatur ${at}`,
     degrees: (v: string) => `${v} Grad`,
     measured: (day: string) => `Satellitenmessung vom ${day}`,
@@ -320,6 +326,8 @@ export const de: Dict = {
     countryDescription: (where: string, m: string, g: { avg: string; min: string; max: string } | null, period: string) =>
       D155(`Wassertemperatur ${where} im ${m}${g ? `: ${g.avg}°C im Mittel, je nach Küste ${g.min}°C bis ${g.max}°C` : ''}. Region für Region und Ort für Ort (Messungen ${period}).`, `Wassertemperatur ${where} im ${m}${g ? `: ${g.avg}°C im Mittel, ${g.min}°C bis ${g.max}°C` : ''}. Ort für Ort (Messungen ${period}).`),
     countryH1: (where: string, m: string) => `Wassertemperatur ${where} im ${m}`,
+    regionDescription: (where: string, m: string, g: { avg: string; min: string; max: string } | null, period: string) =>
+      D155(`Wassertemperatur ${where} im ${m}${g ? `: ${g.avg}°C im Mittel, je nach Strand ${g.min}°C bis ${g.max}°C` : ''}. Ort für Ort, dazu die anderen Monate (Messungen ${period}).`, `Wassertemperatur ${where} im ${m}${g ? `: ${g.avg}°C im Mittel, ${g.min}°C bis ${g.max}°C` : ''}. Ort für Ort (Messungen ${period}).`, `Wassertemperatur ${where} im ${m}${g ? `: ${g.avg}°C im Mittel` : ''}. Ort für Ort (Messungen ${period}).`),
     subject: (where: string) => `des Wassers ${where}`,
     byRegion: (country: string, m: string) => `${country} im ${m}, Region für Region`,
     byDept: (M: string) => `${M}, Département für Département`,

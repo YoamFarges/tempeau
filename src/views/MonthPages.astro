@@ -1,11 +1,11 @@
 ---
-// The three kinds of month page: all of Europe (/fr/mois/aout/), one sea, one country. Same hero and body (MonthHub).
+// The four kinds of month page: all of Europe (/fr/mois/aout/), one sea, one country, one big region. Same hero and body (MonthHub).
 import Base from '../layouts/Base.astro';
 import HubHero from '../components/HubHero.astro';
 import MonthHub from '../components/MonthHub.astro';
 import {
   spotsOf, countries, seas, departments, regions, countryUrl, countryMonthUrl, seaUrl, seaMonthUrl, monthUrl, deptUrl, regionUrl, homeUrl,
-  sectionUrl, groupMonth, seaForms, MONTH_PAGES_MIN_SPOTS, CLIMATE_PERIOD, type Country, type SeaGroup,
+  sectionUrl, groupMonth, seaForms, regionMonthUrl, hasRegionMonths, MONTH_PAGES_MIN_SPOTS, CLIMATE_PERIOD, type Country, type SeaGroup, type Region,
 } from '../lib/data';
 import { PARENT_SEA } from '../lib/geo';
 import { breadcrumbLd } from '../lib/seo';
@@ -16,6 +16,7 @@ type Props = { lang: Lang; month: number; alts: Partial<Record<Lang, string>> } 
   | { kind: 'europe' }
   | { kind: 'sea'; sea: SeaGroup }
   | { kind: 'country'; country: Country }
+  | { kind: 'region'; region: Region }
 );
 const p = Astro.props;
 const { lang, month: i, alts } = p;
@@ -67,11 +68,30 @@ if (p.kind === 'europe') {
       diverseKey: (s: { regionKey: string }) => s.regionKey, adId: 'sea-month',
     },
   };
+} else if (p.kind === 'region') {
+  const region = p.region;
+  const where = t.inRegion(region.name, region.countryKey);
+  const g = groupMonth(region.spots, i);
+  const depts = region.countryKey === 'france' ? departments(lang).filter((d) => d.regionSlug === region.slug).map((d) => ({ name: d.name, url: deptUrl(d), spots: d.spots })) : [];
+  const country = countries(lang).find((c) => c.key === region.countryKey)!;
+  const crumbs = [home, { name: region.country, url: countryLink(country) }, { name: region.name, url: regionUrl(region) }, { name: M, url: regionMonthUrl(region, i) }];
+  page = {
+    title: t.month.countryTitle(where, m),
+    description: t.month.regionDescription(where, m, g3(g), CLIMATE_PERIOD),
+    crumbs,
+    hero: monthHero({ lang, spots: region.spots, month: i, title: t.month.countryH1(where, m), crumbs, diverseKey: (s) => s.id, sub: () => '' }),
+    hub: {
+      spots: region.spots, where, subject: t.month.subject(where), seed: region.key,
+      groups: depts, groupLabel: t.ui.table.dept, groupKind: 'dept', groupTitle: t.month.byDept(M),
+      monthUrl: (k: number) => regionMonthUrl(region, k), todayUrl: regionUrl(region), todayLabel: t.month.todayIn(where),
+      diverseKey: (s: { id: string }) => s.id, adId: 'region-month', top: 40,
+    },
+  };
 } else {
   const country = p.country;
   const where = t.inPlace(country.name);
   const g = groupMonth(country.spots, i);
-  const regs = regions(lang).filter((r) => r.countryKey === country.key).map((r) => ({ name: r.name, url: regionUrl(r), spots: r.spots }));
+  const regs = regions(lang).filter((r) => r.countryKey === country.key).map((r) => ({ name: r.name, url: hasRegionMonths(r) ? regionMonthUrl(r, i) : regionUrl(r), spots: r.spots }));
   const depts = country.key === 'france' ? departments(lang).map((d) => ({ name: d.name, url: deptUrl(d), spots: d.spots })) : [];
   const crumbs = [home, { name: country.name, url: countryUrl(country) }, { name: M, url: countryMonthUrl(country, i) }];
   page = {

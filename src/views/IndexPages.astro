@@ -96,12 +96,13 @@ const countryMonths = (c: (typeof countryList)[number]) => (c.spots.length >= MO
   const hero = monthHero({ lang, spots, month: CURRENT_MONTH, title: t.month.indexH1, crumbs, diverseKey: (s) => s.countryKey, sub: (s) => s.country, bounds: [[-10, 36], [30, 60]] });
   return (
     <Base lang={lang} alts={alts} image={hero.image} title={t.month.indexTitle} description={t.month.indexDescription(spots.length, CLIMATE_PERIOD)} jsonLd={[breadcrumbLd(crumbs, Astro.site!)]}>
-      <HubHero slot="hero" {...hero} />
-      <AdSlot id="months-top" size="leader" lang={lang} />
-      <section class="section">
-        <div class="section-head"><h2>{t.month.pick}</h2></div>
-        <MonthGrid lang={lang} values={months.map((x) => x?.avg ?? null)} ranges={months.map((x) => (x ? { min: x.min, max: x.max } : null))} url={(i) => monthUrl(i, lang)} />
-      </section>
+      <HubHero slot="hero" {...hero}>
+        <section class="section">
+          <div class="section-head"><h2>{t.month.pick}</h2></div>
+          <MonthGrid lang={lang} values={months.map((x) => x?.avg ?? null)} ranges={months.map((x) => (x ? { min: x.min, max: x.max } : null))} url={(i) => monthUrl(i, lang)} />
+        </section>
+        <AdSlot id="months-top" size="leader" lang={lang} />
+      </HubHero>
       <section class="section">
         <div class="section-head"><h2>{t.month.countriesTitle}</h2></div>
         <MonthMatrix lang={lang} label={t.ui.countries} rows={byCountry.map((c) => ({ name: c.name, url: countryUrl(c), values: c.values, monthUrl: c.spots.length >= MONTH_PAGES_MIN_SPOTS ? (i: number) => countryMonthUrl(c, i) : null }))} />

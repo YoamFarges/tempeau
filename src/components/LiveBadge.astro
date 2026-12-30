@@ -1,15 +1,32 @@
 ---
-// Data freshness pill: when the satellite data was last fetched. Same pill on the home page and on every spot.
-// Turns grey in the visitor's browser if the page is viewed more than 36 h after that.
+// Data freshness: a pill saying how long ago the data was fetched ("Mis à jour il y a 12 minutes"), and under it
+// the date and time of the data. The same block on the home page and on every spot.
+// The static HTML carries the date (no JavaScript, search engines); the browser swaps in the relative time and
+// refreshes it every minute. Past 36 h the pill turns grey and keeps the date.
 import { SST_UPDATED } from '../lib/data';
 import { T, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
+const t = T(lang);
+const updated = t.updated(new Date(SST_UPDATED));
 ---
-<p class="fresh-pill" data-updated={SST_UPDATED}><span class="fresh-dot" aria-hidden="true"></span>{T(lang).updated(new Date(SST_UPDATED))}</p>
+<div class="fresh">
+  <p class="fresh-pill" data-updated={SST_UPDATED} data-ago={t.updatedAgo('{ago}')}><span class="fresh-dot" aria-hidden="true"></span><span class="fresh-text">{updated}</span></p>
+  <p class="fresh-sub">{t.dataFrom(updated)}</p>
+</div>
 
 <script>
-  document.querySelectorAll<HTMLElement>('.fresh-pill[data-updated]').forEach((el) => {
-    el.classList.toggle('stale', Date.now() - Date.parse(el.dataset.updated!) > 36 * 3600_000);
+  const pills = document.querySelectorAll<HTMLElement>('.fresh-pill[data-updated]');
+  const rtf = new Intl.RelativeTimeFormat(document.documentElement.lang || 'en', { numeric: 'always' });
+  const refresh = () => pills.forEach((el) => {
+    const age = Date.now() - Date.parse(el.dataset.updated!);
+    const stale = age > 36 * 3600_000;
+    el.classList.toggle('stale', stale);
+    if (stale || !(age >= 0)) return;
+    const min = Math.max(1, Math.round(age / 60_000));
+    const ago = min < 60 ? rtf.format(-min, 'minute') : rtf.format(-Math.round(min / 60), 'hour');
+    el.querySelector('.fresh-text')!.textContent = el.dataset.ago!.replace('{ago}', ago);
   });
+  refresh();
+  setInterval(refresh, 60_000);
 </script>

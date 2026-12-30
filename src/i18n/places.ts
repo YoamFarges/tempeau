@@ -66,11 +66,11 @@ export const MONTH_SLUGS: Record<Lang, string[]> = {
 };
 
 /** Section words in URLs: /fr/mers/, /en/seas/, /de/meere/… */
-export const SEGMENTS: Record<Lang, Record<'seas' | 'months' | 'countries' | 'guides' | 'legal' | 'privacy' | 'credits', string>> = {
-  fr: { seas: 'mers', months: 'mois', countries: 'pays', guides: 'guides', legal: 'mentions-legales', privacy: 'confidentialite', credits: 'credits-photos' },
-  en: { seas: 'seas', months: 'months', countries: 'countries', guides: 'guides', legal: 'legal-notice', privacy: 'privacy', credits: 'photo-credits' },
-  de: { seas: 'meere', months: 'monate', countries: 'laender', guides: 'ratgeber', legal: 'impressum', privacy: 'datenschutz', credits: 'bildnachweis' },
-  it: { seas: 'mari', months: 'mesi', countries: 'paesi', guides: 'guide', legal: 'note-legali', privacy: 'privacy', credits: 'crediti-foto' },
+export const SEGMENTS: Record<Lang, Record<'seas' | 'months' | 'countries' | 'guides' | 'bulletin' | 'legal' | 'privacy' | 'credits', string>> = {
+  fr: { seas: 'mers', months: 'mois', countries: 'pays', guides: 'guides', bulletin: 'bulletin', legal: 'mentions-legales', privacy: 'confidentialite', credits: 'credits-photos' },
+  en: { seas: 'seas', months: 'months', countries: 'countries', guides: 'guides', bulletin: 'weekly-report', legal: 'legal-notice', privacy: 'privacy', credits: 'photo-credits' },
+  de: { seas: 'meere', months: 'monate', countries: 'laender', guides: 'ratgeber', bulletin: 'wochenbericht', legal: 'impressum', privacy: 'datenschutz', credits: 'bildnachweis' },
+  it: { seas: 'mari', months: 'mesi', countries: 'paesi', guides: 'guide', bulletin: 'bollettino', legal: 'note-legali', privacy: 'privacy', credits: 'crediti-foto' },
 };
 
 /**

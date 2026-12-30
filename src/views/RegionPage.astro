@@ -8,7 +8,7 @@ import HeatCalendar from '../components/HeatCalendar.astro';
 import MonthGrid from '../components/MonthGrid.astro';
 import {
   departments, byWaterTemp, mapPoints, countryUrl, regionUrl, deptUrl, spotUrl, homeUrl, sectionUrl, average, averageNormal, groupHistory,
-  groupMonth, groupPhoto, photoOf, waterNow, countryMonthUrl, countries, MONTH_PAGES_MIN_SPOTS, type Region,
+  groupMonth, groupPhoto, photoOf, waterNow, countryMonthUrl, countries, regionMonthUrl, hasRegionMonths, MONTH_PAGES_MIN_SPOTS, type Region,
 } from '../lib/data';
 import { breadcrumbLd } from '../lib/seo';
 import { T, proseOf, type Lang } from '../i18n';
@@ -90,7 +90,7 @@ const photo = groupPhoto(region.spots);
     <div class="section-head">
       <h2>{t.country.byMonth(where)}</h2>
     </div>
-    <MonthGrid lang={lang} values={months.map((x) => x?.avg ?? null)} ranges={region.spots.length > 1 ? months.map((x) => (x ? { min: x.min, max: x.max } : null)) : undefined} url={(i) => (countryHasMonths ? countryMonthUrl(region, i) : null)} />
+    <MonthGrid lang={lang} values={months.map((x) => x?.avg ?? null)} ranges={region.spots.length > 1 ? months.map((x) => (x ? { min: x.min, max: x.max } : null)) : undefined} url={(i) => (hasRegionMonths(region) ? regionMonthUrl(region, i) : countryHasMonths ? countryMonthUrl(region, i) : null)} />
   </section>
 
   {group.history.length > 0 && (

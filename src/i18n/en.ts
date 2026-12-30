@@ -29,6 +29,10 @@ export const en: Dict = {
     const get = (k: string) => parts.find((x) => x.type === k)?.value ?? '';
     return `Updated ${day} at ${get('hour')}:${get('minute')} ${get('timeZoneName').replace('GMT+1', 'CET').replace('GMT+2', 'CEST')}`;
   },
+  /** Freshness pill once the browser knows the time: `ago` comes from Intl.RelativeTimeFormat ("il y a 12 minutes"). */
+  updatedAgo: (ago: string) => `Updated ${ago}`,
+  /** Line under the pill, from the `updated` text: the date and time of the data. */
+  dataFrom: (s: string) => s.replace('Updated', 'Data from'),
   longDate: (d: Date) => d.toLocaleDateString('en-GB', { dateStyle: 'long' }),
   ccLang: 'en',
 
@@ -71,6 +75,8 @@ export const en: Dict = {
     months: 'Month by month',
     seas: 'Seas and oceans',
     guides: 'Guides',
+    popularCountries: 'Most popular',
+    otherCountries: 'Other countries',
     allCountries: 'All countries, month by month →',
     allMonths: 'The calendar for all of Europe →',
     allSeas: 'All seas →',
@@ -184,7 +190,7 @@ export const en: Dict = {
     howTo: 'How to read these temperatures',
   },
   spot: {
-    title: (at: string, w: string | null) => T60(`Sea temperature ${at} today${w ? `: ${w}°C` : ''} | SeaTemp`, `Sea temperature ${at} today${w ? `: ${w}°C` : ''}`, `Sea temperature ${at}${w ? `: ${w}°C` : ''}`),
+    title: (at: string) => T60(`Sea temperature ${at} today and 7-day forecast`, `Sea temperature ${at} today | SeaTemp`, `Sea temperature ${at} today`, `Sea temperature ${at}`),
     h1: (at: string) => `Sea temperature ${at}`,
     degrees: (v: string) => `${v} degrees`,
     measured: (day: string) => `Satellite reading, ${day}`,
@@ -304,6 +310,8 @@ export const en: Dict = {
     countryDescription: (where: string, m: string, g: { avg: string; min: string; max: string } | null, period: string) =>
       D155(`Sea temperature ${where} in ${m}${g ? `: ${g.avg}°C on average, from ${g.min}°C to ${g.max}°C depending on the coast` : ''}. Region by region and town by town (readings ${period}).`, `Sea temperature ${where} in ${m}${g ? `: ${g.avg}°C on average, from ${g.min}°C to ${g.max}°C` : ''}. Town by town (readings ${period}).`),
     countryH1: (where: string, m: string) => `Sea temperature ${where} in ${m}`,
+    regionDescription: (where: string, m: string, g: { avg: string; min: string; max: string } | null, period: string) =>
+      D155(`Sea temperature ${where} in ${m}${g ? `: ${g.avg}°C on average, from ${g.min}°C to ${g.max}°C depending on the beach` : ''}. Town by town, with the other months (readings ${period}).`, `Sea temperature ${where} in ${m}${g ? `: ${g.avg}°C on average, from ${g.min}°C to ${g.max}°C` : ''}. Town by town (readings ${period}).`, `Sea temperature ${where} in ${m}${g ? `: ${g.avg}°C on average` : ''}. Town by town (readings ${period}).`),
     subject: (where: string) => `of the water ${where}`,
     byRegion: (country: string, m: string) => `${country} in ${m}, region by region`,
     byDept: (M: string) => `${M}, département by département`,

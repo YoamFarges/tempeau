@@ -106,6 +106,8 @@ export const CLIMATE_PERIOD = (climateJson as { period: string }).period;
 // Daily values: the spot's Coral Reef Watch pixel (5 km). Normals (climate.json) stay on the OISST cell `s.cell`.
 const crwCells = crwCellsJson as Record<string, string>;
 const cellOf = (s: Spot) => sstStore.cells[crwCells[s.id]];
+/** Id of the satellite pixel of a spot: two spots with the same id always show the same measurement. */
+export const satelliteCell = (s: Spot): string | undefined => crwCells[s.id];
 
 /** Model temperature at an hour index (counted from model.start), or null. */
 function modelAt(s: Spot, i: number): number | null {
@@ -268,6 +270,18 @@ export const seaMonthUrl = (sea: Sea, i: number, lang: Lang) => `${seaUrl(sea, l
 export const countryMonthUrl = (c: In & Pick<Spot, 'countrySlug'>, i: number) => `${countryUrl(c)}${SEGMENTS[c.lang].months}/${MONTH_SLUGS[c.lang][i]}/`;
 /** Countries big enough for their own month-by-month pages. */
 export const MONTH_PAGES_MIN_SPOTS = 10;
+// Regions with their own month pages (/fr/france/bretagne/mois/juin/): the big ones, plus holiday regions people search by
+// name. Each region costs 48 files (12 months × 4 languages) and Cloudflare Pages' free plan stops at 20,000: count
+// the files in dist/ before adding one.
+const REGION_MONTHS_MIN_SPOTS = 30;
+const REGION_MONTHS_EXTRA = new Set([
+  'france/corse', 'france/hauts-de-france', 'espagne/pays-basque', 'portugal/faro', 'portugal/madere', 'grece/iles-ioniennes',
+  'croatie/istrie', 'croatie/dubrovnik-neretva', 'croatie/zadar', 'italie/latium', 'italie/venetie',
+]);
+export const hasRegionMonths = (r: Pick<Region, 'key' | 'spots'>) => r.spots.length >= REGION_MONTHS_MIN_SPOTS || REGION_MONTHS_EXTRA.has(r.key);
+export const regionMonthUrl = (r: In & Pick<Spot, 'countrySlug' | 'regionSlug'>, i: number) => `${regionUrl(r)}${SEGMENTS[r.lang].months}/${MONTH_SLUGS[r.lang][i]}/`;
+/** The region of a spot (with its spots), in the spot's language. */
+export const regionOf = (s: Spot): Region => regions(s.lang).find((r) => r.key === s.regionKey)!;
 
 // ---- grouping ----
 const byPop = (a: Spot, b: Spot) => b.pop - a.pop;
@@ -374,13 +388,19 @@ export function average(list: Spot[]): number | null {
 }
 
 /** Menu / footer navigation: seas and countries with today's average, computed once per build and language. */
-type Nav = { seas: { name: string; url: string; avg: number | null }[]; countries: { name: string; url: string; avg: number | null }[] };
+type Nav = { seas: { name: string; url: string; avg: number | null }[]; countries: { name: string; url: string; avg: number | null; main: boolean }[] };
+/** Countries listed first in the menus (the big seaside destinations); the reader's own country leads, the others follow in alphabetical order. */
+const MAIN_COUNTRIES = ['france', 'espagne', 'italie', 'grece', 'portugal', 'croatie', 'royaume-uni', 'allemagne'];
+const OWN_COUNTRY: Record<Lang, string> = { fr: 'france', en: 'royaume-uni', de: 'allemagne', it: 'italie' };
+const mainRank = (lang: Lang, key: string) => (key === OWN_COUNTRY[lang] ? -1 : MAIN_COUNTRIES.indexOf(key));
 const navCache = new Map<Lang, Nav>();
 export function navData(lang: Lang): Nav {
   if (!navCache.has(lang)) navCache.set(lang, {
     seas: seas(lang).filter((x) => !PARENT_SEA[x.sea]).sort((a, b) => b.spots.length - a.spots.length)
       .map((x) => ({ name: SEA_FORMS[lang][x.sea].short, url: seaUrl(x.sea, lang), avg: average(x.spots) })),
-    countries: countries(lang).map((c) => ({ name: c.name, url: countryUrl(c), avg: average(c.spots) })).sort((a, b) => a.name.localeCompare(b.name, lang)),
+    countries: countries(lang).map((c) => ({ name: c.name, url: countryUrl(c), avg: average(c.spots), main: MAIN_COUNTRIES.includes(c.key), rank: mainRank(lang, c.key) }))
+      .sort((a, b) => Number(b.main) - Number(a.main) || (a.main ? a.rank - b.rank : a.name.localeCompare(b.name, lang)))
+      .map(({ rank, ...c }) => c),
   });
   return navCache.get(lang)!;
 }

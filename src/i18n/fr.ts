@@ -108,6 +108,10 @@ export const fr = {
     const time = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).format(d).replace(':', 'h');
     return `Mis à jour le ${day} à ${time}`;
   },
+  /** Freshness pill once the browser knows the time: `ago` comes from Intl.RelativeTimeFormat ("il y a 12 minutes"). */
+  updatedAgo: (ago: string) => `Mis à jour ${ago}`,
+  /** Line under the pill, from the `updated` text: the date and time of the data. */
+  dataFrom: (s: string) => s.replace('Mis à jour le', 'Données du'),
   longDate: (d: Date) => d.toLocaleDateString('fr-FR', { dateStyle: 'long' }),
   /** Creative Commons deed language. */
   ccLang: 'fr',
@@ -159,6 +163,8 @@ export const fr = {
     months: 'Mois par mois',
     seas: 'Mers et océans',
     guides: 'Guides',
+    popularCountries: 'Les plus recherchés',
+    otherCountries: 'Autres pays',
     allCountries: 'Tous les pays, mois par mois →',
     allMonths: "Le calendrier de toute l'Europe →",
     allSeas: 'Toutes les mers →',
@@ -259,7 +265,7 @@ export const fr = {
   home: {
     title: "Température de l'eau de mer aujourd'hui, France et Europe",
     description: (n: number) => `Température de la mer aujourd'hui dans ${int(n)} plages d'Europe, de la Bretagne à la Grèce : carte, classement du jour et écart à la normale.`,
-    h1: "La température de l'eau de chaque plage",
+    h1: "La température de l'eau de mer de chaque plage",
     sub: (n: number) => `${int(n)} plages en Europe`,
     europe: 'Moyenne Europe',
     vsNormal: (deg: string | null, below: boolean) => deg ? `${deg}° ${below ? 'sous' : 'au-dessus de'} la normale de saison` : 'Proche de la normale de saison',
@@ -273,11 +279,13 @@ export const fr = {
     howTo: 'Comment lire ces températures',
   },
   spot: {
-    title: (at: string, w: string | null) => T60(
-      `Température de l'eau de mer ${at} aujourd'hui${w ? ` : ${w}°C` : ''}`,
-      `Température de la mer ${at} aujourd'hui${w ? ` : ${w}°C` : ''}`,
-      `Température de l'eau de mer ${at}${w ? ` : ${w}°C` : ''}`,
-      `Température de la mer ${at}${w ? ` : ${w}°C` : ''}`,
+    // No figure in the title: Google shows titles weeks after its last visit, so the number would be wrong in the results.
+    title: (at: string) => T60(
+      `Température de l'eau de mer ${at} aujourd'hui et sur 7 jours`,
+      `Température de l'eau de mer ${at} aujourd'hui`,
+      `Température de la mer ${at} aujourd'hui`,
+      `Température de l'eau de mer ${at}`,
+      `Température de la mer ${at}`,
     ),
     h1: (at: string) => `Température de l'eau ${at}`,
     degrees: (v: string) => `${v} degrés`,
@@ -423,6 +431,12 @@ export const fr = {
         `Température de l'eau de mer ${where} en ${m}${g ? ` : ${g.avg}°C en moyenne, de ${g.min}°C à ${g.max}°C` : ''}. Ville par ville (relevés ${period}).`,
       ),
     countryH1: (where: string, m: string) => `Température de l'eau ${where} en ${m}`,
+    regionDescription: (where: string, m: string, g: { avg: string; min: string; max: string } | null, period: string) =>
+      D155(
+        `Température de l'eau de mer ${where} en ${m}${g ? ` : ${g.avg}°C en moyenne, de ${g.min}°C à ${g.max}°C selon la plage` : ''}. Ville par ville, et les autres mois (relevés ${period}).`,
+        `Température de l'eau de mer ${where} en ${m}${g ? ` : ${g.avg}°C en moyenne, de ${g.min}°C à ${g.max}°C` : ''}. Ville par ville (relevés ${period}).`,
+        `Température de la mer ${where} en ${m}${g ? ` : ${g.avg}°C en moyenne` : ''}. Ville par ville (relevés ${period}).`,
+      ),
     subject: (where: string) => `de l'eau ${where}`,
     byRegion: (country: string, m: string) => `${country} en ${m}, région par région`,
     byDept: (M: string) => `${M}, département par département`,

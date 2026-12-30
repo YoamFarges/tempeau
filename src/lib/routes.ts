@@ -5,12 +5,14 @@ import { LANGS, type Lang } from '../i18n/langs';
 import { SEGMENTS } from '../i18n/places';
 import {
   spotsOf, regions, countries, departments, seas, spotUrl, regionUrl, countryUrl, deptUrl, seaUrl, seaMonthUrl, countryMonthUrl,
-  monthUrl, sectionUrl, homeUrl, MONTH_PAGES_MIN_SPOTS, type Spot, type Region, type Country, type Dept, type SeaGroup,
+  monthUrl, sectionUrl, homeUrl, regionMonthUrl, hasRegionMonths, MONTH_PAGES_MIN_SPOTS, type Spot, type Region, type Country, type Dept, type SeaGroup,
 } from './data';
+import { bulletins, bulletinUrl, bulletinsUrl, type Bulletin } from './bulletin';
 
 export type Route =
   | { view: 'spot'; spot: Spot }
   | { view: 'region'; region: Region }
+  | { view: 'regionMonth'; region: Region; month: number }
   | { view: 'dept'; dept: Dept }
   | { view: 'country'; country: Country }
   | { view: 'countryMonth'; country: Country; month: number }
@@ -18,7 +20,9 @@ export type Route =
   | { view: 'seaMonth'; sea: SeaGroup; month: number }
   | { view: 'seas' | 'countries' | 'months' | 'guides' | 'legal' | 'privacy' | 'credits' }
   | { view: 'month'; month: number }
-  | { view: 'guide'; guide: CollectionEntry<'guides'> };
+  | { view: 'guide'; guide: CollectionEntry<'guides'> }
+  | { view: 'bulletins' }
+  | { view: 'bulletin'; bulletin: Bulletin };
 export type Page = { lang: Lang; url: string; key: string; route: Route };
 
 const guideUrl = (lang: Lang, slug: string) => `/${lang}/${SEGMENTS[lang].guides}/${slug}/`;
@@ -36,7 +40,12 @@ export function allPages(): Promise<Page[]> {
     for (const lang of LANGS) {
       const add = (url: string, key: string, route: Route) => out.push({ lang, url, key, route });
       for (const spot of spotsOf(lang)) add(spotUrl(spot), `spot:${spot.id}`, { view: 'spot', spot });
-      for (const region of regions(lang)) add(regionUrl(region), `region:${region.key}`, { view: 'region', region });
+      for (const region of regions(lang)) {
+        add(regionUrl(region), `region:${region.key}`, { view: 'region', region });
+        if (hasRegionMonths(region)) {
+          for (let m = 0; m < 12; m++) add(regionMonthUrl(region, m), `region-month:${region.key}:${m}`, { view: 'regionMonth', region, month: m });
+        }
+      }
       for (const dept of departments(lang)) add(deptUrl(dept), `dept:${dept.code}`, { view: 'dept', dept });
       for (const country of countries(lang)) {
         add(countryUrl(country), `country:${country.key}`, { view: 'country', country });
@@ -50,6 +59,8 @@ export function allPages(): Promise<Page[]> {
       }
       for (let m = 0; m < 12; m++) add(monthUrl(m, lang), `month:${m}`, { view: 'month', month: m });
       for (const view of ['seas', 'countries', 'months', 'guides', 'legal', 'privacy', 'credits'] as const) add(sectionUrl(lang, view), view, { view });
+      add(bulletinsUrl(lang), 'bulletins', { view: 'bulletins' });
+      for (const bulletin of bulletins) add(bulletinUrl(lang, bulletin.date), `bulletin:${bulletin.date}`, { view: 'bulletin', bulletin });
       for (const guide of guides.filter((g) => g.id.startsWith(`${lang}/`))) add(guideHref(guide), `guide:${guide.data.key}`, { view: 'guide', guide });
     }
     const seen = new Set<string>();

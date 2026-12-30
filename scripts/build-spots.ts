@@ -287,6 +287,8 @@ async function main() {
     const name = RENAME[fr(p.gid) ?? p.name] ?? fr(p.gid) ?? p.name;
     const country = COUNTRIES[p.cc];
     const countrySlug = slugify(country), regionSlug = slugify(region);
+    // City districts listed as places ("Marseille 4eme"): the city page already covers them.
+    if (/^Marseille \d+eme$/.test(name)) continue;
     // Same name, region and ocean cell as a bigger place already kept (kept is sorted by population): both pages would
     // show the same figures and text (Borgarnes, Golfo Aranci, Brevik), so keep one.
     const twin = `${countrySlug}/${regionSlug}/${slugify(name)}/${cellKey(cell.i, cell.j)}`;

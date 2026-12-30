@@ -20,7 +20,7 @@ interface Props {
   seed: string;
   groups: Group[];          // areas compared in the table (countries, regions…)
   groupLabel: string;       // "Pays", "Région"
-  groupKind: GroupKind;
+  groupKind: GroupKind | 'dept'; // 'dept': the table is shown, but the intro does not rank the areas (its wording is about regions)
   groupTitle: string;
   extraGroups?: { title: string; intro?: string; label: string; groups: Group[] };
   monthUrl: (i: number) => string;
@@ -28,8 +28,9 @@ interface Props {
   todayLabel?: string;
   diverseKey: (s: Spot) => string;
   adId: string;
+  top?: number;             // rows in the table of places (20; more on a region page, where it is the main list)
 }
-const { lang, spots, month, where, subject, seed, groups, groupLabel, groupKind, groupTitle, extraGroups, monthUrl, todayUrl, todayLabel, diverseKey, adId } = Astro.props;
+const { lang, spots, month, where, subject, seed, groups, groupLabel, groupKind, groupTitle, extraGroups, monthUrl, todayUrl, todayLabel, diverseKey, adId, top = 20 } = Astro.props;
 const t = T(lang);
 const prose = proseOf(lang);
 const m = t.months[month];
@@ -41,8 +42,10 @@ const groupRows = rows(groups);
 const ranked = byMonthTemp(spots, month).filter((s) => s.water != null);
 const seen = new Map<string, number>();
 const diverse = ranked.filter((s) => { const k = diverseKey(s), n = seen.get(k) ?? 0; seen.set(k, n + 1); return n < 1; });
-const intro = prose.monthIntro(spots, month, where, seed, groupRows, groupKind);
-const faq = prose.monthFaq(spots, month, where, subject, groupRows, groupKind);
+const intro = prose.monthIntro(spots, month, where, seed, groupKind === 'dept' ? [] : groupRows, groupKind === 'dept' ? 'region' : groupKind);
+const faq = prose.monthFaq(spots, month, where, subject, groupRows, groupKind === 'dept' ? 'region' : groupKind);
+// On a region page every place is in the same region and country: no need to repeat them on each row.
+const oneRegion = new Set(spots.map((s) => s.regionKey)).size === 1;
 const months = Array.from({ length: 12 }, (_, i) => groupMonth(spots, i));
 ---
 <AdSlot id={`${adId}-top`} size="leader" lang={lang} />
@@ -55,12 +58,14 @@ const months = Array.from({ length: 12 }, (_, i) => groupMonth(spots, i));
   <div class="prose">{intro.map((p) => <p>{p}</p>)}</div>
 </section>
 
-<section class="section">
-  <div class="section-head">
-    <h2>{groupTitle}</h2>
-  </div>
-  <GroupTable rows={groupRows} nameLabel={groupLabel} avgLabel={t.month.inMonthCol(m)} lang={lang} />
-</section>
+{groupRows.length > 1 && (
+  <section class="section">
+    <div class="section-head">
+      <h2>{groupTitle}</h2>
+    </div>
+    <GroupTable rows={groupRows} nameLabel={groupLabel} avgLabel={t.month.inMonthCol(m)} lang={lang} />
+  </section>
+)}
 
 {extraGroups && extraGroups.groups.length > 1 && (
   <section class="section">
@@ -80,14 +85,14 @@ const months = Array.from({ length: 12 }, (_, i) => groupMonth(spots, i));
   </div>
   <div class="table-wrap">
     <table class="data">
-      <thead><tr><th>{t.ui.table.place}</th><th class="hide-sm">{t.ui.table.region}</th><th class="num">{t.month.inMonthCol(m)}</th><th class="num">{t.cap(t.months[(month + 1) % 12])}</th></tr></thead>
+      <thead><tr><th>{t.ui.table.place}</th>{!oneRegion && <th class="hide-sm">{t.ui.table.region}</th>}<th class="num">{t.month.inMonthCol(m)}</th><th class="num">{t.cap(t.months[(month + 1) % 12])}</th></tr></thead>
       <tbody>
-        {diverse.slice(0, 20).map((s) => {
+        {diverse.slice(0, top).map((s) => {
           const after = byMonthTemp([s], (month + 1) % 12)[0].water;
           return (
             <tr>
-              <td><a href={spotUrl(s)}>{s.name}</a><small class="muted">{s.country}</small></td>
-              <td class="hide-sm"><a href={regionUrl(s)}>{s.region}</a></td>
+              <td><a href={spotUrl(s)}>{s.name}</a>{!oneRegion && <small class="muted">{s.country}</small>}</td>
+              {!oneRegion && <td class="hide-sm"><a href={regionUrl(s)}>{s.region}</a></td>}
               <td class="num"><TempPill t={s.water} decimals lang={lang} /></td>
               <td class="num">{after != null ? `${t.num(after, 1)}°` : '—'}</td>
             </tr>

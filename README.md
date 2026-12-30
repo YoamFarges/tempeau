@@ -23,7 +23,8 @@ Français, anglais, allemand, italien, chacun sous `/fr/`, `/en/`, `/de/`, `/it/
 ou vers celle choisie dans le sélecteur (cookie `lang`). Les anciennes URL sans langue redirigent vers `/fr/` (`public/_redirects`).
 - Textes : `src/i18n/<langue>.ts` (interface), `src/i18n/prose/<langue>.ts` (phrases générées), `src/content/guides/<langue>/`.
 - Pages : une seule route `src/pages/[lang]/[...path].astro`, liste dans `src/lib/routes.ts`, vues dans `src/views/`.
-- 4 langues ≈ 17 200 fichiers : on reste sous la limite gratuite de Cloudflare Pages (20 000). Une 5e langue ne passerait pas.
+- 4 langues ≈ 19 550 fichiers : on reste sous la limite gratuite de Cloudflare Pages (20 000), avec environ 440 fichiers de marge (le bulletin en ajoute 4 par semaine).
+  Une 5e langue ne passerait pas, ni une région de plus avec ses pages mois (48 fichiers chacune, liste dans `src/lib/data.ts`).
 
 ## Commandes
 ```sh
@@ -44,4 +45,17 @@ fetch-model → fetch-sst → commit de `data/sst.json` → build → `wrangler 
 3. Worker : `npx wrangler@4 deploy --config cron/wrangler.toml`, puis son secret `GITHUB_TOKEN`
    (token fine-grained limité au dépôt, « Actions: Read and write »).
 
-Limite Cloudflare Pages gratuit : 20 000 fichiers (aujourd'hui ~17 200 avec les 4 langues).
+Limite Cloudflare Pages gratuit : 20 000 fichiers (aujourd'hui ~19 550 avec les 4 langues).
+
+## Référencement
+- **Sitemaps** : `src/lib/sitemap.ts`. Un fichier par langue et par type de page (`/sitemap-fr-places.xml`, `-areas`, `-months`, `-guides`),
+  listés dans `/sitemap-index.xml`. `<lastmod>` = jour du dernier vrai changement de contenu (jour du build pour les villes,
+  1er du mois pour les pages mois). Google ne s'en sert que si la date est toujours juste : ne pas la gonfler.
+- **IndexNow** (Bing, Yandex, Seznam, Naver ; pas Google) : `scripts/indexnow.ts`, lancé par le workflow une fois par jour
+  et après un push de code. Clé publique dans `public/<clé>.txt`.
+- **Titres** : pas de chiffre du jour dans `<title>` (Google l'affiche avec des semaines de retard). Le chiffre reste dans la meta description.
+- **Bulletin hebdomadaire** : `scripts/build-bulletin.ts` fige chaque jeudi les chiffres de la semaine dans `data/bulletins/<date>.json`
+  (mesures satellite du jour, celles de 7 jours avant, écart à la normale). Les pages (`src/views/BulletinPages.astro`, textes dans
+  `src/i18n/bulletin.ts`) sont construites à partir de ce fichier et ne changent plus ensuite. Flux RSS : `/<langue>/feed.xml`.
+  Un bulletin = 4 fichiers par semaine. Pour en forcer un : `npx tsx scripts/build-bulletin.ts --force`.
+- Règles complètes : skill `.claude/skills/seo-tempeau`.
