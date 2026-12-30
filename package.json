@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/place-404.mjs",
     "preview": "astro preview",
     "fetch": "tsx scripts/fetch.ts",
     "climate": "tsx scripts/aggregate-climate.ts"

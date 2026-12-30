@@ -1,0 +1,13 @@
+---
+// One "page not found" per language. Astro writes it as /fr/404/index.html; scripts/place-404.mjs then moves it to
+// /fr/404.html, the name Cloudflare Pages looks for (it serves the nearest 404.html up the folder tree).
+import Base from '../../layouts/Base.astro';
+import NotFound from '../../components/NotFound.astro';
+import { NOT_FOUND } from '../../i18n/notfound';
+import { LANGS, type Lang } from '../../i18n';
+export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang as Lang;
+---
+<Base lang={lang} title={NOT_FOUND[lang].title} description={NOT_FOUND[lang].text} noindex>
+  <NotFound lang={lang} />
+</Base>

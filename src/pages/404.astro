@@ -1,0 +1,10 @@
+---
+// /404.html: what Cloudflare Pages serves, with a real 404 status, for an address that matches nothing outside a
+// language folder. Without this file Pages treats the site as a single-page app and answers 200 with the home page.
+import Base from '../layouts/Base.astro';
+import NotFound from '../components/NotFound.astro';
+import { NOT_FOUND } from '../i18n/notfound';
+---
+<Base lang="en" title={NOT_FOUND.en.title} description={NOT_FOUND.en.text} noindex>
+  <NotFound lang="en" allLangs />
+</Base>

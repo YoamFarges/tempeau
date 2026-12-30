@@ -21,7 +21,7 @@ const t = T(lang);
       <>
         <span class="mg-name">{m}</span>
         <strong>{v != null ? `${t.num(v, 1)}°` : '—'}</strong>
-        {ranges?.[i] && <small>{t.range(`${t.num(ranges[i]!.min, 0)}°`, `${t.num(ranges[i]!.max, 0)}°`)}</small>}
+        {ranges?.[i] && <small>{t.range(`${t.num(Math.round(ranges[i]!.min) || 0, 0)}°`, `${t.num(Math.round(ranges[i]!.max) || 0, 0)}°`)}</small>}
       </>
     );
     return (

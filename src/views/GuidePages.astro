@@ -5,7 +5,8 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import AdSlot from '../components/AdSlot.astro';
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { breadcrumbLd } from '../lib/seo';
-import { homeUrl, sectionUrl } from '../lib/data';
+import PhotoCredit from '../components/PhotoCredit.astro';
+import { homeUrl, sectionUrl, spotIn, spotUrl, photoOf, photoSrc } from '../lib/data';
 import { guideHref } from '../lib/routes';
 import { T, LANG_META, type Lang } from '../i18n';
 
@@ -13,9 +14,20 @@ interface Props { lang: Lang; guide?: CollectionEntry<'guides'>; alts: Partial<R
 const { lang, guide, alts } = Astro.props;
 const t = T(lang);
 const crumbs = [{ name: t.ui.home, url: homeUrl(lang) }, { name: t.ui.guides, url: sectionUrl(lang, 'guides') }];
-const list = guide ? [] : (await getCollection('guides')).filter((g) => g.id.startsWith(`${lang}/`)).sort((a, b) => a.data.title.localeCompare(b.data.title, lang));
+// Every guide in this language; on a guide's page, the others are listed under it.
+const list = (await getCollection('guides')).filter((g) => g.id.startsWith(`${lang}/`)).sort((a, b) => a.data.title.localeCompare(b.data.title, lang));
 const Content = guide ? (await render(guide)).Content : null;
 if (guide) crumbs.push({ name: guide.data.title, url: guideHref(guide) });
+// The photo above a guide: a place the guide talks about (by guide key, the same in every language).
+const GUIDE_SPOT: Record<string, string> = {
+  october: 'chypre-paphos-paphos', ideal: 'france-provence-alpes-cote-d-azur-nice', wetsuit: 'france-nouvelle-aquitaine-biarritz',
+  winter: 'espagne-canaries-adeje', 'med-atlantic': 'france-corse-ajaccio', brittany: 'france-bretagne-saint-malo',
+};
+const where = guide && GUIDE_SPOT[guide.data.key] ? spotIn(lang, GUIDE_SPOT[guide.data.key]) : null;
+const photo = where && photoOf(where);
+// French puts a space before : ; ? ! — keep it from breaking the line there.
+const nb = (s: string) => s.replace(/ ([:;?!])/g, '\u00a0$1');
+const minutes = guide ? Math.max(1, Math.round((guide.body ?? '').split(/\s+/).length / 220)) : 0;
 const article = guide && {
   '@context': 'https://schema.org', '@type': 'Article', headline: guide.data.title, description: guide.data.description,
   dateModified: guide.data.updated.toISOString(), inLanguage: LANG_META[lang].intl, publisher: { '@type': 'Organization', name: 'SeaTemp' },
@@ -24,19 +36,38 @@ const article = guide && {
 {guide && Content ? (
   <Base lang={lang} alts={alts} title={fitTitle(`${guide.data.title} | SeaTemp`, guide.data.title)} description={guide.data.description} jsonLd={[breadcrumbLd(crumbs, Astro.site!), article!]}>
     <Breadcrumbs items={crumbs} lang={lang} />
-    <article class="prose">
-      <h1>{guide.data.title}</h1>
-      <p class="muted">{t.ui.updatedOn(t.longDate(guide.data.updated))}</p>
-      <Content />
+    <article class="article">
+      <header class="article-head">
+        <a class="kicker" href={sectionUrl(lang, 'guides')}>{t.ui.guides}</a>
+        <h1>{nb(guide.data.title)}</h1>
+        <p class="standfirst">{guide.data.description}</p>
+        <p class="article-meta"><span>{t.ui.updatedOn(t.longDate(guide.data.updated))}</span><span>{t.ui.minRead(minutes)}</span></p>
+      </header>
+      {photo && where && (
+        <figure class="article-photo">
+          <img src={photoSrc(photo, 960)} srcset={`${photoSrc(photo, 500)} 500w, ${photoSrc(photo, 960)} 960w`} sizes="(min-width: 1000px) 960px, 100vw" alt="" width={photo.w} height={photo.h} fetchpriority="high" />
+          <figcaption><span><a href={spotUrl(where)}>{where.name}</a>, {where.country}</span><PhotoCredit photo={photo} lang={lang} /></figcaption>
+        </figure>
+      )}
+      <div class="article-body"><Content /></div>
     </article>
+    {list.length > 1 && (
+      <section class="section article-more">
+        <div class="section-head row"><h2>{t.ui.guides}</h2><a href={sectionUrl(lang, 'guides')}>{t.ui.readMore}</a></div>
+        <ul class="guide-list">{list.filter((g) => g.id !== guide.id).map((g) => <li><a href={guideHref(g)}><strong>{nb(g.data.title)}</strong><span>{g.data.description}</span></a></li>)}</ul>
+      </section>
+    )}
     <AdSlot id="guide-bottom" lang={lang} />
   </Base>
 ) : (
   <Base lang={lang} alts={alts} title={t.guides.title} description={t.guides.description} jsonLd={[breadcrumbLd(crumbs, Astro.site!)]}>
     <Breadcrumbs items={crumbs} lang={lang} />
-    <h1>{t.guides.h1}</h1>
-    <ul class="spot-list" style="grid-template-columns:1fr">
-      {list.map((g) => <li><a href={guideHref(g)}><span><strong>{g.data.title}</strong><br /><small class="muted">{g.data.description}</small></span></a></li>)}
+    <header class="article-head index">
+      <h1>{t.guides.h1}</h1>
+      <p class="standfirst">{t.guides.description}</p>
+    </header>
+    <ul class="post-list">
+      {list.map((g) => <li><a href={guideHref(g)}><span class="post-text"><strong>{nb(g.data.title)}</strong><span>{g.data.description}</span><small>{t.ui.updatedOn(t.longDate(g.data.updated))}</small></span></a></li>)}
     </ul>
   </Base>
 )}

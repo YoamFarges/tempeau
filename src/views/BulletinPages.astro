@@ -5,8 +5,9 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import AdSlot from '../components/AdSlot.astro';
 import TempPill from '../components/TempPill.astro';
+import PhotoCredit from '../components/PhotoCredit.astro';
 import { breadcrumbLd } from '../lib/seo';
-import { homeUrl, spotIn, spotUrl, regions, regionUrl, countries, seaName, seaUrl, photoOf, CLIMATE_PERIOD } from '../lib/data';
+import { homeUrl, spotIn, spotUrl, regions, regionUrl, countries, seaName, seaUrl, photoOf, photoSrc, CLIMATE_PERIOD } from '../lib/data';
 import { bulletins, bulletinUrl, bulletinsUrl, feedUrl, type Bulletin } from '../lib/bulletin';
 import { BULLETIN_TEXT } from '../i18n/bulletin';
 import { T, LANG_META, type Lang } from '../i18n';
@@ -57,9 +58,24 @@ const article = b && {
     <link slot="head" rel="alternate" type="application/rss+xml" title={x.feedTitle} href={feedUrl(lang)} />
     <Breadcrumbs items={crumbs} lang={lang} />
     <article class="bulletin">
-      <h1>{x.title(short(b.date))}</h1>
-      <p class="muted">{x.stamp(long(b.date), short(b.measured), short(b.before))}</p>
-      <p class="bulletin-lead">{lead}</p>
+      <header class="article-head">
+        <a class="kicker" href={bulletinsUrl(lang)}>{x.name}</a>
+        <h1>{x.title(short(b.date))}</h1>
+        <p class="standfirst">{lead}</p>
+        <p class="article-meta"><span>{x.stamp(long(b.date), short(b.measured), short(b.before))}</span></p>
+      </header>
+      <dl class="keyfigs">
+        <div><dt>{x.inEurope}</dt><dd>{n1(b.europe.avg)}°</dd></div>
+        <div><dt>{x.cols.d7}</dt><dd>{signed(b.europe.d7)}</dd></div>
+        <div><dt>{x.normal}</dt><dd>{signed(b.europe.anom)}</dd></div>
+      </dl>
+      {view.photo && (
+        <figure class="article-photo">
+          <img src={photoSrc(view.photo, 960)} srcset={`${photoSrc(view.photo, 500)} 500w, ${photoSrc(view.photo, 960)} 960w`} sizes="(min-width: 1000px) 960px, 100vw" alt="" width={view.photo.w} height={view.photo.h} fetchpriority="high" />
+          <figcaption><span><a href={view.warmest[0].url}>{view.warmest[0].name}</a>, {view.warmest[0].sub} · {n1(view.warmest[0].v)}°</span><PhotoCredit photo={view.photo} lang={lang} /></figcaption>
+        </figure>
+      )}
+      <div class="article-wide">
 
       <section class="section">
         <div class="section-head"><h2>{x.warmest}</h2></div>
@@ -119,6 +135,7 @@ const article = b && {
         </div>
       </section>
 
+      </div>
       <p class="muted bulletin-source">{x.source(CLIMATE_PERIOD)}</p>
       <nav class="bulletin-nav" aria-label={x.all}>
         {view.older && <a href={bulletinUrl(lang, view.older.date)}>← {x.previous}</a>}
@@ -132,10 +149,12 @@ const article = b && {
   <Base lang={lang} alts={alts} title={x.indexTitle} description={x.indexDescription} jsonLd={[breadcrumbLd(crumbs, Astro.site!)]}>
     <link slot="head" rel="alternate" type="application/rss+xml" title={x.feedTitle} href={feedUrl(lang)} />
     <Breadcrumbs items={crumbs} lang={lang} />
-    <h1>{x.indexH1}</h1>
-    <p class="bulletin-lead">{x.indexLead}</p>
-    <ul class="spot-list" style="grid-template-columns:1fr">
-      {bulletins.map((o) => <li><a href={bulletinUrl(lang, o.date)}><span><strong>{x.item(long(o.date))}</strong><br /><small class="muted">{x.itemSub(n1(o.europe.avg), signed(o.europe.d7))}</small></span></a></li>)}
+    <header class="article-head index">
+      <h1>{x.indexH1}</h1>
+      <p class="standfirst">{x.indexLead}</p>
+    </header>
+    <ul class="post-list">
+      {bulletins.map((o) => <li><a href={bulletinUrl(lang, o.date)}><span class="post-text"><strong>{x.item(long(o.date))}</strong><span>{x.itemSub(n1(o.europe.avg), signed(o.europe.d7))}</span></span><span class="post-fig">{n1(o.europe.avg)}°</span></a></li>)}
     </ul>
     <AdSlot id="bulletins-bottom" lang={lang} />
   </Base>

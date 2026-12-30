@@ -1,0 +1,41 @@
+---
+// "What moved in seven days" on country, region and sea pages: the places whose water changed the most since last week.
+// Shown only when something really moved (.claude/skills/ux-tempeau: say only what is interesting), so the block comes
+// and goes with the weather instead of filling every page. One line per satellite pixel: neighbours share a measurement.
+import { trend7, satelliteCell, spotUrl, waterNow, type Spot } from '../lib/data';
+import { bulletins, bulletinUrl } from '../lib/bulletin';
+import { BULLETIN_TEXT } from '../i18n/bulletin';
+import { T, type Lang } from '../i18n';
+
+interface Props { lang: Lang; spots: Spot[]; sub?: (s: Spot) => string }
+const { lang, spots, sub } = Astro.props;
+const t = T(lang), x = BULLETIN_TEXT[lang];
+const MOVE = 0.5, MAX = 4;
+const seen = new Set<string>();
+const moved = spots.flatMap((s) => {
+  const d = trend7(s), w = waterNow(s), cell = satelliteCell(s) ?? s.id;
+  if (d == null || w == null || Math.abs(d) < MOVE || seen.has(cell)) return [];
+  seen.add(cell);
+  return [{ s, d, w }];
+});
+const up = moved.filter((m) => m.d > 0).sort((a, b) => b.d - a.d).slice(0, MAX);
+const down = moved.filter((m) => m.d < 0).sort((a, b) => a.d - b.d).slice(0, MAX);
+const signed = (v: number) => `${v > 0 ? '+' : '−'}${t.num(Math.abs(v), 1)}°`;
+const latest = bulletins[0];
+---
+{up.length + down.length > 0 && (
+  <section class="section">
+    <div class="section-head row">
+      <h2>{x.moved}</h2>
+      {latest && <a href={bulletinUrl(lang, latest.date)}>{x.homeTitle} →</a>}
+    </div>
+    <div class="cols">
+      {[{ title: x.down, list: down }, { title: x.up, list: up }].filter((g) => g.list.length).map((g) => (
+        <div>
+          <h3 class="movers-title">{g.title}</h3>
+          <ol class="rank">{g.list.map((m) => <li class="plain"><span><a href={spotUrl(m.s)}>{m.s.name}</a>{sub && <small>{sub(m.s)}</small>}</span><span class="bulletin-delta">{signed(m.d)}<small>{t.num(m.w, 1)}°</small></span></li>)}</ol>
+        </div>
+      ))}
+    </div>
+  </section>
+)}

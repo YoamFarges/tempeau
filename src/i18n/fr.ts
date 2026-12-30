@@ -257,6 +257,7 @@ export const fr = {
     otherMonths: 'Les autres mois',
     readMore: 'Tous les guides →',
     updatedOn: (date: string) => `Mis à jour le ${date}`,
+    minRead: (n: number) => `${n} min de lecture`,
   },
 
   // ---- pages ----

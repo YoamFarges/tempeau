@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import HubHero from '../components/HubHero.astro';
 import AdSlot from '../components/AdSlot.astro';
+import Movers from '../components/Movers.astro';
 import SpotTable from '../components/SpotTable.astro';
 import PhotoCards from '../components/PhotoCards.astro';
 import SpotList from '../components/SpotList.astro';
@@ -75,6 +76,8 @@ const photo = groupPhoto(country.spots);
     </div>
     <SpotTable lang={lang} spots={country.spots} limit={15} perGroup={{ key: (s) => s.regionSlug, max: 3 }} />
   </section>
+
+  <Movers lang={lang} spots={country.spots} sub={(s) => s.region} />
 
   {intro.length > 0 && (
     <section class="section cols">

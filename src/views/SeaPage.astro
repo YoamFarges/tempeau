@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import HubHero from '../components/HubHero.astro';
 import AdSlot from '../components/AdSlot.astro';
+import Movers from '../components/Movers.astro';
 import SpotTable from '../components/SpotTable.astro';
 import SpotList from '../components/SpotList.astro';
 import PhotoCards from '../components/PhotoCards.astro';
@@ -89,6 +90,8 @@ const m = t.months[CURRENT_MONTH];
     avgLabel={t.ui.table.today}
     rows={byCountry.map((c) => ({ name: c.name, url: countryUrl({ lang, countrySlug: c.slug }), sub: t.places(c.spots.length), avg: c.avg, min: c.range?.min, max: c.range?.max }))}
   />
+
+  <Movers lang={lang} spots={sea.spots} sub={(s) => s.country} />
 
   {depts.length > 1 && (
     <section class="section">

@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import HubHero from '../components/HubHero.astro';
 import AdSlot from '../components/AdSlot.astro';
+import Movers from '../components/Movers.astro';
 import SpotTable from '../components/SpotTable.astro';
 import PhotoCards from '../components/PhotoCards.astro';
 import HeatCalendar from '../components/HeatCalendar.astro';
@@ -76,6 +77,8 @@ const photo = groupPhoto(region.spots);
     </div>
     <SpotTable lang={lang} spots={region.spots} showRegion={false} />
   </section>
+
+  <Movers lang={lang} spots={region.spots} />
 
   <AdSlot id="region-mid" size="leader" lang={lang} />
 

@@ -199,6 +199,7 @@ export const it: Dict = {
     otherMonths: 'Gli altri mesi',
     readMore: 'Tutte le guide →',
     updatedOn: (date: string) => `Aggiornato il ${date}`,
+    minRead: (n: number) => `${n} min di lettura`,
   },
 
   seaTitle: (f: SeaForms) => `Temperatura ${f.of}`,
