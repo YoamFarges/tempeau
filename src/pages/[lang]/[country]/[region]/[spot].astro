@@ -1,0 +1,12 @@
+---
+// Town pages (/fr/france/bretagne/saint-malo/). Not written as files: scripts/pack-towns.ts asks this route for each town
+// once the build is done, and stores the pages compressed, several per file. See functions/[[path]].ts for the serving side.
+// `npm run dev` also sends the month pages of a country here (/fr/france/mois/juillet/): their address has the same shape.
+import { pageAt } from '../../../../lib/routes';
+import PageView from '../../../../views/PageView.astro';
+
+export const prerender = false;
+const page = await pageAt(Astro.url.pathname);
+if (!page) return new Response(null, { status: 404 });
+---
+<PageView page={page} />

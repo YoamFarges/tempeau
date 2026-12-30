@@ -73,6 +73,13 @@ export function allPages(): Promise<Page[]> {
   return all;
 }
 
+let byUrl: Map<string, Page> | null = null;
+/** The page at an address, if there is one. */
+export async function pageAt(url: string): Promise<Page | undefined> {
+  byUrl ??= new Map((await allPages()).map((p) => [p.url, p]));
+  return byUrl.get(url);
+}
+
 let byKey: Map<string, Partial<Record<Lang, string>>> | null = null;
 /** URLs of the same page in each language. */
 export async function alternates(key: string): Promise<Partial<Record<Lang, string>>> {

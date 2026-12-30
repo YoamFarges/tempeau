@@ -1,6 +1,5 @@
-// Cloudflare Pages Function for "/" only: send each visitor to the home page in their language.
+// "/": send each visitor to the home page in their language.
 // Order: the language they picked in the switcher (cookie "tempeau_lang"), then their browser's Accept-Language, then English.
-// Everything else on the site stays static (wrangler only routes "/" to this function).
 const LANGS = ['fr', 'en', 'de', 'it'];
 const FALLBACK = 'en';
 
@@ -18,7 +17,7 @@ function accepted(header: string | null): string[] {
     .map((x) => x.lang);
 }
 
-export const onRequestGet = ({ request }: { request: Request }) => {
+export const homeRedirect = (request: Request): Response => {
   const cookie = /(?:^|;\s*)tempeau_lang=([a-z]{2})/.exec(request.headers.get('Cookie') ?? '')?.[1];
   const lang = [cookie, ...accepted(request.headers.get('Accept-Language'))].find((l) => l && LANGS.includes(l)) ?? FALLBACK;
   return new Response(null, {

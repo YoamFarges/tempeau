@@ -19,12 +19,20 @@ Après modification des spots : `build-spots` → `build-names` → `aggregate-c
 
 ## Langues
 Français, anglais, allemand, italien, chacun sous `/fr/`, `/en/`, `/de/`, `/it/` avec des URL traduites
-(`/de/italien/kampanien/neapel/`). `/` renvoie vers la langue du navigateur (`functions/index.ts`, Cloudflare Pages Function),
+(`/de/italien/kampanien/neapel/`). `/` renvoie vers la langue du navigateur (`functions/[[path]].ts`, Cloudflare Pages Function),
 ou vers celle choisie dans le sélecteur (cookie `lang`). Les anciennes URL sans langue redirigent vers `/fr/` (`public/_redirects`).
 - Textes : `src/i18n/<langue>.ts` (interface), `src/i18n/prose/<langue>.ts` (phrases générées), `src/content/guides/<langue>/`.
-- Pages : une seule route `src/pages/[lang]/[...path].astro`, liste dans `src/lib/routes.ts`, vues dans `src/views/`.
-- 4 langues ≈ 19 550 fichiers : on reste sous la limite gratuite de Cloudflare Pages (20 000), avec environ 440 fichiers de marge (le bulletin en ajoute 4 par semaine).
-  Une 5e langue ne passerait pas, ni une région de plus avec ses pages mois (48 fichiers chacune, liste dans `src/lib/data.ts`).
+- Pages : route `src/pages/[lang]/[...path].astro` (tout sauf les villes) et `[country]/[region]/[spot].astro` (villes), liste dans `src/lib/routes.ts`, vues dans `src/views/`.
+
+## Pages de villes en paquets
+Cloudflare Pages gratuit s'arrête à 20 000 fichiers. Les 14 172 pages de villes ne sont donc pas écrites une par une :
+- `npm run build` (`scripts/build.mjs`) lance Astro, puis `scripts/pack-towns.ts` rend chaque ville (2 à 3 ms), la compresse et en range
+  une quinzaine par fichier dans `dist/client/_towns/<n>.bin` (format : `functions/_lib/pack.ts`).
+- En ligne, `functions/[[path]].ts` sort la page demandée de son paquet : environ 1 ms de calcul, pour 10 ms permises.
+- Tout le reste (accueil, pays, régions, mers, mois, guides) reste en fichiers. Total : 6 429 fichiers pour 19 482 pages.
+- Offre gratuite : 100 000 appels de la fonction par jour. `public/_routes.json` liste les adresses qui passent par elle.
+- Nouvelle famille de pages en nombre (plages, mois × ville, 5e langue) : la mettre aussi en paquets. Au-delà de 1 Mo par paquet, augmenter `PACKS`.
+- `public/_redirects` : règles fixes d'abord, jokers à la fin (Cloudflare ignore les règles après la 100e suivant le premier joker).
 
 ## Commandes
 ```sh
@@ -37,7 +45,7 @@ npm run build && npm run preview
 
 ## Déploiement (GitHub Actions → Cloudflare Pages)
 `.github/workflows/build.yml`, lancé toutes les heures par le Worker Cloudflare de `cron/` :
-fetch-model → fetch-sst → commit de `data/sst.json` → build → `wrangler pages deploy`.
+fetch-model → fetch-sst → commit de `data/sst.json` → build → `wrangler pages deploy dist/client`.
 
 À configurer une fois :
 1. Cloudflare : projet Pages `tempeau` (Direct Upload) + API token « Cloudflare Pages: Edit ».
@@ -45,7 +53,7 @@ fetch-model → fetch-sst → commit de `data/sst.json` → build → `wrangler 
 3. Worker : `npx wrangler@4 deploy --config cron/wrangler.toml`, puis son secret `GITHUB_TOKEN`
    (token fine-grained limité au dépôt, « Actions: Read and write »).
 
-Limite Cloudflare Pages gratuit : 20 000 fichiers (aujourd'hui ~19 550 avec les 4 langues).
+Limite Cloudflare Pages gratuit : 20 000 fichiers (aujourd'hui 6 429, voir « Pages de villes en paquets »).
 
 ## Référencement
 - **Sitemaps** : `src/lib/sitemap.ts`. Un fichier par langue et par type de page (`/sitemap-fr-places.xml`, `-areas`, `-months`, `-guides`),

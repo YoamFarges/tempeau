@@ -1,5 +1,5 @@
 ---
-// "/" — on Cloudflare, functions/index.ts answers first and redirects to /fr/, /en/, /de/ or /it/ from the cookie or the
+// "/" — on Cloudflare, functions/[[path]].ts answers first and redirects to /fr/, /en/, /de/ or /it/ from the cookie or the
 // browser's Accept-Language. This page is the fallback (local preview, or if the function is down): the same choice in
 // the browser, and plain links for crawlers and visitors without JavaScript.
 import { LANGS, LANG_META, DEFAULT_LANG } from '../i18n';

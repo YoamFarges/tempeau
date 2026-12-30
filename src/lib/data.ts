@@ -75,8 +75,9 @@ const sstStore: { updated: string; cells: Record<string, CellSst> } = existsSync
   ? JSON.parse(readFileSync('data/sst.json', 'utf8'))
   : { updated: new Date(0).toISOString(), cells: {} };
 
-// Build time = "now" for every page of this build.
-export const BUILD_TIME = new Date();
+// Build time = "now" for every page of this build. scripts/build.mjs sets it, so that the town pages, rendered a minute
+// after the others, show the same hour.
+export const BUILD_TIME = new Date(process.env.BUILD_TIME ?? Date.now());
 
 // Copernicus Marine model (scripts/fetch-model.py): hourly temperature for 72 h from 00:00 UTC today, daily means for
 // 10 days, waves every 3 h for 7 days. Values in tenths (°C; wave height in dm). Absent locally until the script has run:
@@ -272,7 +273,7 @@ export const countryMonthUrl = (c: In & Pick<Spot, 'countrySlug'>, i: number) =>
 export const MONTH_PAGES_MIN_SPOTS = 10;
 // Regions with their own month pages (/fr/france/bretagne/mois/juin/): the big ones, plus holiday regions people search by
 // name. Each region costs 48 files (12 months × 4 languages) and Cloudflare Pages' free plan stops at 20,000: count
-// the files in dist/ before adding one.
+// the files in dist/client/ before adding many.
 const REGION_MONTHS_MIN_SPOTS = 30;
 const REGION_MONTHS_EXTRA = new Set([
   'france/corse', 'france/hauts-de-france', 'espagne/pays-basque', 'portugal/faro', 'portugal/madere', 'grece/iles-ioniennes',

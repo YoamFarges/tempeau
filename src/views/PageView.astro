@@ -1,0 +1,33 @@
+---
+// Sends a page of src/lib/routes.ts to its view.
+import { alternates, type Page } from '../lib/routes';
+import SpotPage from './SpotPage.astro';
+import RegionPage from './RegionPage.astro';
+import DeptPage from './DeptPage.astro';
+import CountryPage from './CountryPage.astro';
+import SeaPage from './SeaPage.astro';
+import MonthPages from './MonthPages.astro';
+import IndexPages from './IndexPages.astro';
+import GuidePages from './GuidePages.astro';
+import BulletinPages from './BulletinPages.astro';
+import StaticPages from './StaticPages.astro';
+
+const { page } = Astro.props as { page: Page };
+const { lang, route: r } = page;
+const alts = await alternates(page.key);
+---
+{r.view === 'spot' && <SpotPage spot={r.spot} alts={alts} />}
+{r.view === 'region' && <RegionPage region={r.region} alts={alts} />}
+{r.view === 'dept' && <DeptPage dept={r.dept} alts={alts} />}
+{r.view === 'country' && <CountryPage country={r.country} alts={alts} />}
+{r.view === 'countryMonth' && <MonthPages kind="country" lang={lang} country={r.country} month={r.month} alts={alts} />}
+{r.view === 'regionMonth' && <MonthPages kind="region" lang={lang} region={r.region} month={r.month} alts={alts} />}
+{r.view === 'sea' && <SeaPage sea={r.sea} alts={alts} />}
+{r.view === 'seaMonth' && <MonthPages kind="sea" lang={lang} sea={r.sea} month={r.month} alts={alts} />}
+{r.view === 'month' && <MonthPages kind="europe" lang={lang} month={r.month} alts={alts} />}
+{(r.view === 'seas' || r.view === 'countries' || r.view === 'months') && <IndexPages lang={lang} kind={r.view} alts={alts} />}
+{r.view === 'guides' && <GuidePages lang={lang} alts={alts} />}
+{r.view === 'guide' && <GuidePages lang={lang} guide={r.guide} alts={alts} />}
+{r.view === 'bulletins' && <BulletinPages lang={lang} alts={alts} />}
+{r.view === 'bulletin' && <BulletinPages lang={lang} bulletin={r.bulletin} alts={alts} />}
+{(r.view === 'legal' || r.view === 'privacy' || r.view === 'credits') && <StaticPages lang={lang} kind={r.view} alts={alts} />}

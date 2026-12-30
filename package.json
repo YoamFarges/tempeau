@@ -5,14 +5,15 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/place-404.mjs",
-    "preview": "astro preview",
+    "build": "node scripts/build.mjs",
+    "preview": "npx wrangler@4 pages dev dist/client",
     "fetch": "tsx scripts/fetch.ts",
     "climate": "tsx scripts/aggregate-climate.ts"
   },
   "dependencies": {
+    "@astrojs/node": "^11.2.3",
     "@fontsource-variable/inter": "^5.3.0",
-    "astro": "^7.3.5",
+    "astro": "^7.5.5",
     "maplibre-gl": "^6.12.0"
   },
   "devDependencies": {

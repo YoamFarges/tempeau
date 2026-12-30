@@ -11,8 +11,8 @@ const BATCH = 10_000; // protocol limit per request
 const today = new Date().toISOString().slice(0, 10);
 
 const urls: string[] = [];
-for (const f of readdirSync('dist').filter((n) => /^sitemap-[a-z]{2}-\w+\.xml$/.test(n))) {
-  for (const m of readFileSync(`dist/${f}`, 'utf8').matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)) {
+for (const f of readdirSync('dist/client').filter((n) => /^sitemap-[a-z]{2}-\w+\.xml$/.test(n))) {
+  for (const m of readFileSync(`dist/client/${f}`, 'utf8').matchAll(/<loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g)) {
     if (m[2] === today) urls.push(m[1]);
   }
 }

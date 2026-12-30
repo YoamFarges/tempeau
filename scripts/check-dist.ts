@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const MIN_SHARE = 0.9; // a few cells can be missing (ice, coast masked by the satellite grid); not more
 let failed = false;
 for (const lang of ['fr', 'en', 'de', 'it']) {
-  const points: { w: number | null }[] = JSON.parse(readFileSync(`dist/${lang}/points.json`, 'utf8'));
+  const points: { w: number | null }[] = JSON.parse(readFileSync(`dist/client/${lang}/points.json`, 'utf8'));
   const withData = points.filter((p) => p.w != null).length;
   const share = withData / points.length;
   console.log(`${lang}: ${withData}/${points.length} places with a water temperature (${(share * 100).toFixed(1)} %)`);
