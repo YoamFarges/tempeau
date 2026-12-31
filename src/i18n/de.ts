@@ -1,4 +1,5 @@
 // German interface text and grammar. Same shape as fr.ts.
+import { isBeachName } from '../lib/beach-names';
 import type { Dict } from './fr';
 import type { SeaForms } from './places';
 import { title as T60, desc as D155 } from './fit';
@@ -31,7 +32,7 @@ const IN_PLACE: Record<string, string> = {
   Eysturoy: 'auf Eysturoy', Nordoyar: 'auf den Nordinseln', Sandoy: 'auf Sandoy', Streymoy: 'auf Streymoy', Suduroy: 'auf Suðuroy', Vagar: 'auf Vágar',
 };
 const inPlace = (name: string) => IN_PLACE[name] ?? `in ${name}`;
-const atPlace = (name: string) => `in ${name}`;
+const atPlace = (name: string) => (!isBeachName(name) ? `in ${name}` : /strand/i.test(name) ? `am ${name}` : `am Strand ${name}`);
 
 export const de: Dict = {
   lang: 'de',
@@ -116,7 +117,7 @@ export const de: Dict = {
       denied: 'Standort abgelehnt oder nicht verfügbar. Geben Sie stattdessen einen Ortsnamen ein.',
     },
     footer: {
-      disclaimer: 'SeaTemp zeigt die Wassertemperatur an mehr als 3.500 Stränden und Küstenorten in Europa, in Echtzeit aktualisiert, sobald neue Satellitenmessungen vorliegen.',
+      disclaimer: 'SeaTemp zeigt die Wassertemperatur an mehr als 4.800 Stränden und Küstenorten in Europa, in Echtzeit aktualisiert, sobald neue Satellitenmessungen vorliegen.',
       nav: 'Alle Meere und Länder',
       seas: 'Meere',
       countries: 'Länder',

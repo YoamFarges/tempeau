@@ -1,6 +1,6 @@
 # SeaTemp
 
-Site statique (Astro) de température de l'eau de mer en Europe : ~3 500 villes et plages côtières.
+Site statique (Astro) de température de l'eau de mer en Europe : ~3 500 villes côtières et ~1 300 plages, en 19 langues.
 
 ## Données
 - **Lieux** : `scripts/build-spots.ts` → `data/spots.json`. Localités GeoNames proches de la côte (2 km, jusqu'à 10 km pour les grandes villes),
@@ -13,25 +13,36 @@ Site statique (Astro) de température de l'eau de mer en Europe : ~3 500 villes 
   Nouvelle donnée NOAA 1 fois par jour.
 - **Normales mensuelles (10 ans)** : `scripts/aggregate-climate.ts` → `data/climate.json`. À relancer une fois par an.
 
-- **Noms en anglais, allemand, italien** : `scripts/build-names.ts` → `data/names.json` (noms alternatifs GeoNames ; Neapel, Napoli…).
+- **Plages avec leur page** : `scripts/build-beaches.ts` ajoute à `data/spots.json` les plages de Wikidata (`kind: "beach"`) dont le pixel
+  satellite n'est utilisé par aucune ville ni aucune autre plage : une page = ses propres mesures. Une plage par pixel, la plus connue
+  (au moins un article Wikipédia). Puis `fetch-sst.ts` (70 jours) et `seed-history.ts` (25 mois).
+- **Noms dans les autres langues** : `scripts/build-names.ts` → `data/names.json` (`towns` par lieu, `regions` par région). Anglais, allemand,
+  italien : noms GeoNames (Neapel, Napoli…). Les 15 autres : libellés Wikidata (`scripts/fetch-names.ts`), régions retouchées dans
+  `scripts/region-names.ts`. Les villes françaises de moins de 100 000 habitants gardent leur nom français.
 
-Après modification des spots : `build-spots` → `build-names` → `aggregate-climate` → `fetch-sst`.
+Après modification des spots : `build-spots` → `crw-cells` → `build-beaches` → `build-names` → `aggregate-climate` → `fetch-sst`.
 
 ## Langues
-Français, anglais, allemand, italien, chacun sous `/fr/`, `/en/`, `/de/`, `/it/` avec des URL traduites
-(`/de/italien/kampanien/neapel/`). `/` renvoie vers la langue du navigateur (`functions/[[path]].ts`, Cloudflare Pages Function),
-ou vers celle choisie dans le sélecteur (cookie `lang`). Les anciennes URL sans langue redirigent vers `/fr/` (`public/_redirects`).
-- Textes : `src/i18n/<langue>.ts` (interface), `src/i18n/prose/<langue>.ts` (phrases générées), `src/content/guides/<langue>/`.
-- Pages : route `src/pages/[lang]/[...path].astro` (tout sauf les villes) et `[country]/[region]/[spot].astro` (villes), liste dans `src/lib/routes.ts`, vues dans `src/views/`.
+19 langues (`src/i18n/langs.ts`), chacune sous son code (`/fr/`, `/es/`, `/pl/`…) avec des URL traduites (`/de/italien/kampanien/neapel/`).
+`/` renvoie vers la langue du navigateur (`functions/[[path]].ts`, Cloudflare Pages Function), ou vers celle choisie dans le sélecteur
+(cookie `tempeau_lang`). Les anciennes URL sans langue redirigent vers `/fr/` (`public/_redirects`).
+- Français, anglais, allemand, italien : textes dans `src/i18n/<langue>.ts` et `src/i18n/prose/<langue>.ts`, guides dans `src/content/guides/<langue>/`.
+- Les 15 autres : un seul fichier de texte par langue, `src/i18n/more/<langue>.ts`, assemblé par `engine.ts`. Pas de guides.
+  Une clé manquante arrête la construction (l'espagnol sert de référence).
+- Ajouter une langue : son fichier dans `more/`, une ligne dans `more/defs.ts` et `langs.ts`, une colonne dans `scripts/region-names.ts`,
+  puis `fetch-names` et `build-names`. Au plus 23 langues avec les règles actuelles de `_routes.json` (100 permises, 5 par langue).
+- Pages : route `src/pages/[lang]/[...path].astro`, liste dans `src/lib/routes.ts`, vues dans `src/views/`.
 
-## Pages de villes en paquets
-Cloudflare Pages gratuit s'arrête à 20 000 fichiers. Les 14 172 pages de villes ne sont donc pas écrites une par une :
-- `npm run build` (`scripts/build.mjs`) lance Astro, puis `scripts/pack-towns.ts` rend chaque ville (2 à 3 ms), la compresse et en range
-  une quinzaine par fichier dans `dist/client/_towns/<n>.bin` (format : `functions/_lib/pack.ts`).
-- En ligne, `functions/[[path]].ts` sort la page demandée de son paquet : environ 1 ms de calcul, pour 10 ms permises.
-- Tout le reste (accueil, pays, régions, mers, mois, guides) reste en fichiers. Total : 6 429 fichiers pour 19 482 pages.
-- Offre gratuite : 100 000 appels de la fonction par jour. `public/_routes.json` liste les adresses qui passent par elle.
-- Nouvelle famille de pages en nombre (plages, mois × ville, 5e langue) : la mettre aussi en paquets. Au-delà de 1 Mo par paquet, augmenter `PACKS`.
+## Pages en paquets
+Cloudflare Pages gratuit s'arrête à 20 000 fichiers. Les ~117 000 pages ne sont donc pas écrites une par une :
+- `npm run build` (`scripts/build.mjs`) lance Astro, puis `scripts/pack-pages.ts` rend chaque page (4 processus en parallèle) et en range
+  environ 25 par fichier dans `dist/client/_pages/<langue>-<n>.bin` (format : `functions/_lib/pack.ts`). Les morceaux communs (styles,
+  menus, pied de page) n'y sont stockés qu'une fois : une page prend ~9 Ko au lieu de ~23.
+- En ligne, `functions/[[path]].ts` met bout à bout les morceaux de la page demandée. Rien n'est recompressé : 10 ms de calcul permises.
+- Accueils, pages 404 et fichiers de données restent des fichiers. Total : ~5 100.
+- Offre gratuite : 100 000 appels de la fonction par jour, robots compris. `robots.txt` écarte les robots des outils SEO pour cette raison.
+  `_routes.json` (écrit par `pack-pages.ts`) liste les adresses qui passent par elle.
+- Au-delà de 1 Mo par paquet, augmenter `PACKS`.
 - `public/_redirects` : règles fixes d'abord, jokers à la fin (Cloudflare ignore les règles après la 100e suivant le premier joker).
 
 ## Commandes
@@ -53,7 +64,7 @@ fetch-model → fetch-sst → commit de `data/sst.json` → build → `wrangler 
 3. Worker : `npx wrangler@4 deploy --config cron/wrangler.toml`, puis son secret `GITHUB_TOKEN`
    (token fine-grained limité au dépôt, « Actions: Read and write »).
 
-Limite Cloudflare Pages gratuit : 20 000 fichiers (aujourd'hui 6 429, voir « Pages de villes en paquets »).
+Limite Cloudflare Pages gratuit : 20 000 fichiers (aujourd'hui ~5 100, voir « Pages en paquets »).
 
 ## Référencement
 - **Sitemaps** : `src/lib/sitemap.ts`. Un fichier par langue et par type de page (`/sitemap-fr-places.xml`, `-areas`, `-months`, `-guides`),
@@ -65,5 +76,5 @@ Limite Cloudflare Pages gratuit : 20 000 fichiers (aujourd'hui 6 429, voir « Pa
 - **Bulletin hebdomadaire** : `scripts/build-bulletin.ts` fige chaque jeudi les chiffres de la semaine dans `data/bulletins/<date>.json`
   (mesures satellite du jour, celles de 7 jours avant, écart à la normale). Les pages (`src/views/BulletinPages.astro`, textes dans
   `src/i18n/bulletin.ts`) sont construites à partir de ce fichier et ne changent plus ensuite. Flux RSS : `/<langue>/feed.xml`.
-  Un bulletin = 4 fichiers par semaine. Pour en forcer un : `npx tsx scripts/build-bulletin.ts --force`.
+  Pour en forcer un : `npx tsx scripts/build-bulletin.ts --force`.
 - Règles complètes : skill `.claude/skills/seo-tempeau`.

@@ -1,6 +1,7 @@
 ---
 // Years × months grid of monthly average sea temperature, with the 10-year normal as the first row.
 // Replaces long monthly tables: the season, this year and anomalies read at a glance.
+import { shortMonth } from '../i18n/more/defs';
 import { tempColor, tempInk } from '../lib/format';
 import { CURRENT_MONTH } from '../lib/data';
 import { T, type Lang } from '../i18n';
@@ -24,7 +25,7 @@ const vYears = years.slice(0, 3);
 <div class="heat">
   <table>
     <thead>
-      <tr><th class="row"></th>{MONTHS.map((m) => <th scope="col">{m.slice(0, 3)}</th>)}</tr>
+      <tr><th class="row"></th>{MONTHS.map((m) => <th scope="col">{shortMonth(m)}</th>)}</tr>
     </thead>
     <tbody>
       {normals && (

@@ -35,9 +35,9 @@ export async function lastDay(): Promise<string> {
 /** A [day][lat][lon] block; value(t, i, j) takes global grid indices and gives NaN on land, ice or outside. */
 export type Block = { days: string[]; value: (t: number, i: number, j: number) => number };
 
-/** Daily SST over the index box [i0..i1] × [j0..j1], from day `from` to day `to` (YYYY-MM-DD, inclusive). */
-export async function fetchBox(from: string, to: string, i0: number, i1: number, j0: number, j1: number): Promise<Block> {
-  const q = `analysed_sst[(${from}T12:00:00Z):1:(${to}T12:00:00Z)][${i0}:1:${i1}][${j0}:1:${j1}]`;
+/** Daily SST over the index box [i0..i1] × [j0..j1], from day `from` to day `to` (YYYY-MM-DD, inclusive), one day in `step`. */
+export async function fetchBox(from: string, to: string, i0: number, i1: number, j0: number, j1: number, step = 1): Promise<Block> {
+  const q = `analysed_sst[(${from}T12:00:00Z):${step}:(${to}T12:00:00Z)][${i0}:1:${i1}][${j0}:1:${j1}]`;
   const buf = await get(`${BASE}.dods?${enc(q)}`);
   // OPeNDAP binary: header, "Data:", then the grid array (two big-endian int32 counts, float64 values), then its maps.
   const marker = buf.indexOf('\nData:\n');

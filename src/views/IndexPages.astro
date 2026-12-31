@@ -9,7 +9,7 @@ import MonthGrid from '../components/MonthGrid.astro';
 import MonthMatrix from '../components/MonthMatrix.astro';
 import {
   spotsOf, seas, countries, departments, seaUrl, seaMonthUrl, countryUrl, countryMonthUrl, deptUrl, monthUrl, homeUrl, sectionUrl,
-  average, averageNormal, rangeNow, groupMonth, groupPhoto, MONTH_PAGES_MIN_SPOTS, CLIMATE_PERIOD, CURRENT_MONTH,
+  average, averageNormal, rangeNow, groupMonth, groupPhoto, hasCountryMonths, CLIMATE_PERIOD, CURRENT_MONTH,
 } from '../lib/data';
 import { PARENT_SEA } from '../lib/geo';
 import { breadcrumbLd } from '../lib/seo';
@@ -28,7 +28,7 @@ const france = countries(lang).find((c) => c.key === 'france')!;
 const seaList = seas(lang).map((x) => ({ ...x, avg: average(x.spots), range: rangeNow(x.spots) })).sort((a, b) => (b.avg ?? 0) - (a.avg ?? 0));
 const countryList = countries(lang).map((c) => ({ ...c, avg: average(c.spots), range: rangeNow(c.spots) })).sort((a, b) => (b.avg ?? 0) - (a.avg ?? 0));
 const crumbs = [home, { name: kind === 'seas' ? t.ui.seas : kind === 'countries' ? t.ui.countries : t.ui.months, url: sectionUrl(lang, kind) }];
-const countryMonths = (c: (typeof countryList)[number]) => (c.spots.length >= MONTH_PAGES_MIN_SPOTS ? (i: number) => countryMonthUrl(c, i) : null);
+const countryMonths = (c: (typeof countryList)[number]) => (hasCountryMonths(c) ? (i: number) => countryMonthUrl(c, i) : null);
 ---
 {kind === 'seas' && (() => {
   const photo = groupPhoto(seas(lang).find((x) => x.sea === 'mediterranee')!.spots);
@@ -105,7 +105,7 @@ const countryMonths = (c: (typeof countryList)[number]) => (c.spots.length >= MO
       </HubHero>
       <section class="section">
         <div class="section-head"><h2>{t.month.countriesTitle}</h2></div>
-        <MonthMatrix lang={lang} label={t.ui.countries} rows={byCountry.map((c) => ({ name: c.name, url: countryUrl(c), values: c.values, monthUrl: c.spots.length >= MONTH_PAGES_MIN_SPOTS ? (i: number) => countryMonthUrl(c, i) : null }))} />
+        <MonthMatrix lang={lang} label={t.ui.countries} rows={byCountry.map((c) => ({ name: c.name, url: countryUrl(c), values: c.values, monthUrl: hasCountryMonths(c) ? (i: number) => countryMonthUrl(c, i) : null }))} />
       </section>
       <AdSlot id="months-mid" size="leader" lang={lang} />
       <section class="section">

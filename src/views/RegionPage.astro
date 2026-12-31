@@ -9,7 +9,7 @@ import HeatCalendar from '../components/HeatCalendar.astro';
 import MonthGrid from '../components/MonthGrid.astro';
 import {
   departments, byWaterTemp, mapPoints, countryUrl, regionUrl, deptUrl, spotUrl, homeUrl, sectionUrl, average, averageNormal, groupHistory,
-  groupMonth, groupPhoto, photoOf, waterNow, countryMonthUrl, countries, regionMonthUrl, hasRegionMonths, MONTH_PAGES_MIN_SPOTS, type Region,
+  groupMonth, groupPhoto, photoOf, waterNow, countryMonthUrl, countries, regionMonthUrl, hasRegionMonths, hasCountryMonths, type Region,
 } from '../lib/data';
 import { breadcrumbLd } from '../lib/seo';
 import { T, proseOf, type Lang } from '../i18n';
@@ -29,7 +29,7 @@ const crumbs = [
   { name: region.name, url: regionUrl(region) },
 ];
 const months = Array.from({ length: 12 }, (_, i) => groupMonth(region.spots, i));
-const countryHasMonths = (countries(lang).find((c) => c.key === region.countryKey)?.spots.length ?? 0) >= MONTH_PAGES_MIN_SPOTS;
+const countryHasMonths = hasCountryMonths(countries(lang).find((c) => c.key === region.countryKey)!);
 const depts = region.countryKey === 'france' ? departments(lang).filter((d) => d.regionSlug === region.slug) : [];
 const title = t.region.title(where, region.country);
 const description = t.region.description(where, region.country, avg != null ? t.num(avg) : null, region.spots.length);

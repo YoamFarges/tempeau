@@ -2,6 +2,7 @@
 // The other languages (en.ts, de.ts, it.ts) have the same shape (type Dict).
 import type { SeaForms } from './places';
 import type { Lang } from './langs';
+import { isBeachName } from '../lib/beach-names';
 import { title as T60, desc as D155 } from './fit';
 
 const num = (v: number | null | undefined, digits?: number) =>
@@ -12,8 +13,18 @@ const intl = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('fr-FR',
 const dayFmt = intl({ weekday: 'long', day: 'numeric', month: 'long' });
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
+/** "Plage de Palombaggia" → "la plage de Palombaggia", "Calanques de Piana" → "les calanques de Piana". Other names take no article. */
+function beachArticle(name: string): string | null {
+  if (!isBeachName(name)) return null;
+  const m = /^(Plage|Crique|Calanque|Grève|Baie|Pointe|Dune|Anse)(s?) /.exec(name);
+  if (!m) return null;
+  const low = name.charAt(0).toLowerCase() + name.slice(1);
+  return m[2] ? `les ${low}` : m[1] === 'Anse' ? `l'${low}` : `la ${low}`;
+}
 /** "à Brest", "au Touquet", "aux Sables-d'Olonne", "à la Grande-Motte" */
 function atPlace(name: string): string {
+  const beach = beachArticle(name);
+  if (beach) return beach.replace(/^les /, 'aux ').replace(/^l/, 'à l');
   if (name.startsWith('Le ')) return `au ${name.slice(3)}`;
   if (name.startsWith('Les ')) return `aux ${name.slice(4)}`;
   if (name.startsWith('La ')) return `à la ${name.slice(3)}`;
@@ -23,6 +34,8 @@ function atPlace(name: string): string {
 }
 /** "de Nice", "du Touquet", "des Sables-d'Olonne" */
 function ofPlace(name: string): string {
+  const beach = beachArticle(name);
+  if (beach) return beach.replace(/^les /, 'des ').replace(/^l/, 'de l');
   if (name.startsWith('Le ')) return `du ${name.slice(3)}`;
   if (name.startsWith('Les ')) return `des ${name.slice(4)}`;
   return /^[AEIOUYÉÈÎ]/i.test(name) ? `d'${name}` : `de ${name}`;
@@ -188,7 +201,7 @@ export const fr = {
       denied: "Position refusée ou indisponible. Tapez plutôt le nom d'une ville.",
     },
     footer: {
-      disclaimer: "SeaTemp donne la température de l'eau de plus de 3\u00a0500 plages et villes côtières d'Europe, mise à jour en temps réel dès que les relevés satellites sont disponibles.",
+      disclaimer: "SeaTemp donne la température de l'eau de plus de 4\u00a0800 plages et villes côtières d'Europe, mise à jour en temps réel dès que les relevés satellites sont disponibles.",
       nav: 'Toutes les mers et tous les pays',
       seas: 'Les mers',
       countries: 'Les pays',
@@ -305,7 +318,7 @@ export const fr = {
     seeAlso: 'Voir aussi',
     seaMonth: (short: string, m: string) => `${short} : l'eau en ${m}`,
     now: 'Actuellement',
-    afternoon: (tomorrow: boolean) => (tomorrow ? 'Demain après-midi' : 'Cet après-midi'),
+    afternoon: (tomorrow: boolean): string => (tomorrow ? 'Demain après-midi' : 'Cet après-midi'),
     waves: (m: string, from: string) => `vagues de ${m} m (${from})`,
     calm: 'mer calme',
     next7: 'Les 7 prochains jours',

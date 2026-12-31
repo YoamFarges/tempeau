@@ -5,7 +5,7 @@ import { T, type Lang } from '../i18n';
 interface Props { place: string; at: string; lang: Lang }
 const { place, at, lang } = Astro.props;
 const t = T(lang);
-const bookingLang = { fr: 'fr', en: 'en-gb', de: 'de', it: 'it' }[lang];
+const bookingLang = lang === 'en' ? 'en-gb' : lang === 'pt' ? 'pt-pt' : lang;
 const url = AFFILIATE.bookingAid
   ? `https://www.booking.com/searchresults.${bookingLang}.html?ss=${encodeURIComponent(place)}&aid=${AFFILIATE.bookingAid}&lang=${bookingLang}`
   : null;

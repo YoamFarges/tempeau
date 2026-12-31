@@ -22,12 +22,12 @@ const country = (key: string) => {
   const c = countries(lang).find((x) => x.key === key)!;
   return { name: c.name, sub: '', url: countryUrl(c), spots: c.spots };
 };
-const RIVIERA: Record<Lang, string> = { fr: "Côte d'Azur", en: 'French Riviera', de: "Côte d'Azur", it: 'Costa Azzurra' };
+const RIVIERA: Partial<Record<Lang, string>> = { fr: "Côte d'Azur", en: 'French Riviera', de: "Côte d'Azur", it: 'Costa Azzurra', es: 'Costa Azul', pt: 'Costa Azul', pl: 'Lazurowe Wybrzeże', cs: 'Azurové pobřeží', sk: 'Azúrové pobrežie', hu: 'Francia Riviéra', ro: 'Coasta de Azur', hr: 'Azurna obala', bg: 'Лазурен бряг', el: 'Κυανή Ακτή', sv: 'Franska rivieran', da: 'Den franske riviera', no: 'Den franske rivieraen', fi: 'Ranskan Riviera' };
 
 const DEST = [
   { key: 'mediterranee', ...sea('mediterranee') },
   { key: 'corse', ...region('france/corse') },
-  { key: 'cote-azur', ...region('france/provence-alpes-cote-d-azur', RIVIERA[lang]) },
+  { key: 'cote-azur', ...region('france/provence-alpes-cote-d-azur', RIVIERA[lang] ?? "Côte d'Azur") },
   { key: 'atlantique', ...sea('atlantique') },
   { key: 'bretagne', ...region('france/bretagne') },
   { key: 'manche', ...sea('manche') },

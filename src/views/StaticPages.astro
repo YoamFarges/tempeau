@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import credits from '../assets/dest/credits.json';
 import { PUBLISHER } from '../site';
 import { T, type Lang } from '../i18n';
+import { more, isMore } from '../i18n/more';
 
 interface Props { lang: Lang; kind: 'legal' | 'privacy' | 'credits'; alts: Partial<Record<Lang, string>> }
 const { lang, kind, alts } = Astro.props;
@@ -34,8 +35,13 @@ const META = {
     de: ['Bildnachweis | SeaTemp', 'Urheber und Lizenzen der Fotos auf SeaTemp.'],
     it: ['Crediti fotografici | SeaTemp', 'Autori e licenze delle foto usate su SeaTemp.'],
   },
-}[kind][lang];
-const [title, description] = META;
+}[kind];
+// Languages of src/i18n/more/: their texts come from one file per language.
+const x = isMore(lang) ? more[lang].legal : null;
+type Own = { fr: string; en: string; de: string; it: string };
+const pick = (k: 'publisher' | 'contact' | 'director' | 'hosting' | 'usa' | 'data' | 'by' | 'licence' | 'cropped' | 'creditsText', own: Own) =>
+  (x ? x[k] + (k === 'contact' || k === 'director' ? ': ' : '') : own[lang as keyof Own]);
+const [title, description] = x ? [`${x[kind]} | SeaTemp`, `${x[kind]}. SeaTemp.`] : META[lang as 'fr'];
 ---
 <Base lang={lang} alts={alts} title={title} description={description} noindex>
   <article class="legal">
@@ -45,22 +51,23 @@ const [title, description] = META;
       <>
         {hasPublisher && (
           <section>
-            <h2>{{ fr: 'Éditeur', en: 'Publisher', de: 'Anbieter', it: 'Editore' }[lang]}</h2>
+            <h2>{pick('publisher', { fr: 'Éditeur', en: 'Publisher', de: 'Anbieter', it: 'Editore' })}</h2>
             <p>
               {p.name && <>{p.name}<br /></>}
               {p.address && <>{p.address}<br /></>}
-              {p.email && <>{{ fr: 'Contact : ', en: 'Contact: ', de: 'Kontakt: ', it: 'Contatto: ' }[lang]}{p.email}<br /></>}
+              {p.email && <>{pick('contact', { fr: 'Contact : ', en: 'Contact: ', de: 'Kontakt: ', it: 'Contatto: ' })}{p.email}<br /></>}
               {p.siren && <>SIREN : {p.siren}</>}
             </p>
-            {p.director && <p>{{ fr: 'Directeur de la publication : ', en: 'Publication director: ', de: 'Verantwortlich für den Inhalt: ', it: 'Direttore della pubblicazione: ' }[lang]}{p.director}</p>}
+            {p.director && <p>{pick('director', { fr: 'Directeur de la publication : ', en: 'Publication director: ', de: 'Verantwortlich für den Inhalt: ', it: 'Direttore della pubblicazione: ' })}{p.director}</p>}
           </section>
         )}
         <section>
-          <h2>{{ fr: 'Hébergement', en: 'Hosting', de: 'Hosting', it: 'Hosting' }[lang]}</h2>
-          <p>Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, {{ fr: 'États-Unis', en: 'United States', de: 'USA', it: 'Stati Uniti' }[lang]}.</p>
+          <h2>{pick('hosting', { fr: 'Hébergement', en: 'Hosting', de: 'Hosting', it: 'Hosting' })}</h2>
+          <p>Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, {pick('usa', { fr: 'États-Unis', en: 'United States', de: 'USA', it: 'Stati Uniti' })}.</p>
         </section>
         <section>
-          <h2>{{ fr: 'Données', en: 'Data', de: 'Daten', it: 'Dati' }[lang]}</h2>
+          <h2>{pick('data', { fr: 'Données', en: 'Data', de: 'Daten', it: 'Dati' })}</h2>
+          {x && <p>{x.dataText}</p>}
           {lang === 'fr' && <p>Les températures de l'eau et les vagues viennent du service Copernicus Marine (modèle océanique) et des relevés satellite de la NOAA (Coral Reef Watch). Elles donnent une bonne idée de la température au large, mais ne garantissent pas celle du bord de l'eau.</p>}
           {lang === 'en' && <p>The water temperatures and waves come from the Copernicus Marine Service (ocean model) and NOAA satellite readings (Coral Reef Watch). They give a good idea of the temperature just offshore, but are no guarantee of the temperature at the water's edge.</p>}
           {lang === 'de' && <p>Die Wassertemperaturen und Wellen stammen vom Copernicus Marine Service (Ozeanmodell) und aus Satellitenmessungen der NOAA (Coral Reef Watch). Sie geben einen guten Eindruck von der Temperatur vor der Küste, sind aber keine Garantie für die Temperatur am Ufer.</p>}
@@ -69,6 +76,18 @@ const [title, description] = META;
       </>
     )}
 
+    {kind === 'privacy' && x && (
+      <>
+        <p>{x.pv[0]}</p>
+        <h2>{x.adsTitle}</h2>
+        <p>{x.pv[1]}</p>
+        <p>{x.pv[2]} <button type="button" class="link-button consent-link">{t.ui.footer.cookies}</button>.</p>
+        <p>{x.pv[3]}</p>
+        <p><a href="https://policies.google.com/technologies/partner-sites" rel="noopener">Google: policies.google.com/technologies/partner-sites</a> · <a href="https://myadcenter.google.com/" rel="noopener">My Ad Center</a></p>
+        <p>{x.maps}</p>
+        <p>{x.photos}</p>
+      </>
+    )}
     {kind === 'privacy' && lang === 'fr' && (
       <>
         <p>
@@ -203,7 +222,7 @@ const [title, description] = META;
     )}
     {kind === 'privacy' && PUBLISHER.email && (
       <>
-        <h2>Contact</h2>
+        <h2>{x ? x.contact : 'Contact'}</h2>
         <p>{PUBLISHER.email}</p>
       </>
     )}
@@ -211,21 +230,21 @@ const [title, description] = META;
     {kind === 'credits' && (
       <>
         <p>
-          {{
+          {pick('creditsText', {
             fr: "Les photos des destinations viennent de Wikimedia Commons. Elles sont publiées par leurs auteurs sous licence Creative Commons, qui autorise leur réutilisation à condition de les citer. Nous les avons recadrées et redimensionnées ; les versions modifiées restent sous la même licence que l'original.",
             en: 'The destination photos come from Wikimedia Commons. Their authors publish them under a Creative Commons licence, which allows reuse as long as they are credited. We have cropped and resized them; the modified versions stay under the same licence as the original.',
             de: 'Die Fotos der Reiseziele stammen von Wikimedia Commons. Ihre Urheber veröffentlichen sie unter einer Creative-Commons-Lizenz, die die Weiterverwendung mit Namensnennung erlaubt. Wir haben sie zugeschnitten und verkleinert; die bearbeiteten Fassungen stehen unter derselben Lizenz wie das Original.',
             it: "Le foto delle destinazioni vengono da Wikimedia Commons. Gli autori le pubblicano con licenza Creative Commons, che ne permette il riuso a patto di citarli. Le abbiamo ritagliate e ridimensionate; le versioni modificate restano sotto la stessa licenza dell'originale.",
-          }[lang]}
+          })}
         </p>
         <ul class="credits-list">
           {creditList.map((c) => (
             <li>
               <strong>{c.name}</strong>
-              <span>« {c.title.replace(/\.(jpe?g|png)$/i, '').replace(/_/g, ' ')} », {{ fr: 'par', en: 'by', de: 'von', it: 'di' }[lang]} {c.artist}.</span>
+              <span>« {c.title.replace(/\.(jpe?g|png)$/i, '').replace(/_/g, ' ')} », {pick('by', { fr: 'par', en: 'by', de: 'von', it: 'di' })} {c.artist}.</span>
               <span>
-                {{ fr: 'Licence', en: 'Licence', de: 'Lizenz', it: 'Licenza' }[lang]} {ccUrl(c.license) ? <a href={ccUrl(c.license)} rel="license noopener">{c.license}</a> : c.license}.
-                {' '}<a href={c.page} rel="noopener">Wikimedia Commons</a>. {{ fr: 'Recadrée et redimensionnée.', en: 'Cropped and resized.', de: 'Zugeschnitten und verkleinert.', it: 'Ritagliata e ridimensionata.' }[lang]}
+                {pick('licence', { fr: 'Licence', en: 'Licence', de: 'Lizenz', it: 'Licenza' })} {ccUrl(c.license) ? <a href={ccUrl(c.license)} rel="license noopener">{c.license}</a> : c.license}.
+                {' '}<a href={c.page} rel="noopener">Wikimedia Commons</a>. {pick('cropped', { fr: 'Recadrée et redimensionnée.', en: 'Cropped and resized.', de: 'Zugeschnitten und verkleinert.', it: 'Ritagliata e ridimensionata.' })}
               </span>
             </li>
           ))}

@@ -5,7 +5,7 @@ import HubHero from '../components/HubHero.astro';
 import MonthHub from '../components/MonthHub.astro';
 import {
   spotsOf, countries, seas, departments, regions, countryUrl, countryMonthUrl, seaUrl, seaMonthUrl, monthUrl, deptUrl, regionUrl, homeUrl,
-  sectionUrl, groupMonth, seaForms, regionMonthUrl, hasRegionMonths, MONTH_PAGES_MIN_SPOTS, CLIMATE_PERIOD, type Country, type SeaGroup, type Region,
+  sectionUrl, groupMonth, seaForms, regionMonthUrl, hasRegionMonths, hasCountryMonths, CLIMATE_PERIOD, type Country, type SeaGroup, type Region,
 } from '../lib/data';
 import { PARENT_SEA } from '../lib/geo';
 import { breadcrumbLd } from '../lib/seo';
@@ -25,7 +25,7 @@ const m = t.months[i];
 const M = t.cap(m);
 const home = { name: t.ui.home, url: homeUrl(lang) };
 const g3 = (g: ReturnType<typeof groupMonth>) => (g ? { avg: t.num(g.avg), min: t.num(g.min), max: t.num(g.max) } : null);
-const bigCountries = new Set(countries(lang).filter((c) => c.spots.length >= MONTH_PAGES_MIN_SPOTS).map((c) => c.key));
+const bigCountries = new Set(countries(lang).filter((c) => hasCountryMonths(c)).map((c) => c.key));
 const countryLink = (c: Country) => (bigCountries.has(c.key) ? countryMonthUrl(c, i) : countryUrl(c));
 
 let page: { title: string; description: string; crumbs: { name: string; url: string }[]; hero: ReturnType<typeof monthHero>; hub: Record<string, unknown> };

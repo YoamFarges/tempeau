@@ -17,7 +17,7 @@ export const GET: APIRoute = async ({ params }) => {
   const lang = params.lang as Lang;
   const k = T(lang).ui.search.kinds;
   const others = <X extends { name: string }>(list: (l: Lang) => X[], same: (a: X) => boolean) =>
-    [...new Set(LANGS.filter((l) => l !== lang).map((l) => list(l).find(same)?.name).filter((n): n is string => !!n))];
+    [...new Set(LANGS.filter((l) => l !== lang).map((l) => list(l).find(same)?.name).filter((n): n is string => !!n && !/[\p{Script=Greek}\p{Script=Cyrillic}]/u.test(n)))];
   const withX = <O extends object>(o: O, names: string[], own: string) => {
     const x = names.filter((n) => n !== own);
     return x.length ? { ...o, x: x.join('|') } : o;

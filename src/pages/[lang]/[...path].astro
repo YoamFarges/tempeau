@@ -1,14 +1,12 @@
 ---
-// Every page under /<lang>/ except the home page and the town pages ([country]/[region]/[spot].astro).
-// The list and the URLs come from src/lib/routes.ts.
-import { allPages } from '../../lib/routes';
+// Every page under /<lang>/ except the home page. The list and the URLs come from src/lib/routes.ts.
+// Not written as files: scripts/pack-pages.ts asks this route for each page once the build is done, and stores them
+// compressed, several per file. See functions/[[path]].ts for the serving side.
+import { pageAt } from '../../lib/routes';
 import PageView from '../../views/PageView.astro';
 
-export async function getStaticPaths() {
-  return (await allPages()).filter((p) => p.route.view !== 'spot').map((page) => ({
-    params: { lang: page.lang, path: page.url.slice(page.lang.length + 2, -1) },
-    props: { page },
-  }));
-}
+export const prerender = false;
+const page = await pageAt(Astro.url.pathname);
+if (!page) return new Response(null, { status: 404 });
 ---
-<PageView page={Astro.props.page} />
+<PageView page={page} />

@@ -1,18 +1,21 @@
 // Generates data/names.json: the name of every spot and of its region in English, German and Italian
 // (Neapel / Napoli for Naples, Bretagne / Bretagna / Brittany), from GeoNames alternate names (CC BY 4.0).
 // French names stay in data/spots.json. A language falls back to the GeoNames local name when it has no name of its own.
+// The other languages (Spanish, Polish, Greek…) come from Wikidata labels: run scripts/fetch-names.ts first.
 // Needs data/raw/cities1000.txt, admin1.txt (from build-spots) and alt-en-de-it.txt:
 //   curl -sL -o data/raw/alt.zip https://download.geonames.org/export/dump/alternateNamesV2.zip
 //   unzip -p data/raw/alt.zip alternateNamesV2.txt | grep -P '\t(en|de|it)\t' > data/raw/alt-en-de-it.txt
 // Run: npx tsx scripts/build-names.ts
 import { readFileSync, writeFileSync } from 'node:fs';
+import { DEFS, MORE_LANGS, type MoreLang } from '../src/i18n/more/defs';
+import { MORE_REGIONS, LOCAL_REGIONS, cleanRegion } from './region-names';
 
 const RAW = 'data/raw';
 const LANGS = ['en', 'de', 'it'] as const;
 type L = (typeof LANGS)[number];
 
 type Spot = { id: string; pop: number; name: string; region: string; regionSlug: string; countrySlug: string; lat: number; lon: number };
-const spots: Spot[] = JSON.parse(readFileSync('data/spots.json', 'utf8'));
+const spots: Spot[] = JSON.parse(readFileSync('data/spots.json', 'utf8')).filter((s: { kind?: string }) => s.kind !== 'beach'); // beaches keep their local name
 
 const CC: Record<string, string> = {
   france: 'FR', espagne: 'ES', portugal: 'PT', italie: 'IT', grece: 'GR', croatie: 'HR', montenegro: 'ME', albanie: 'AL',
@@ -35,6 +38,12 @@ for (const l of readFileSync(`${RAW}/admin1.txt`, 'utf8').split('\n')) {
   if (code) admin1.set(code, { gid, name });
 }
 
+/** GeoNames ids of a spot and of its region (none for the resorts added by hand). Beaches have no GeoNames id. */
+const townOf = (s: Spot) => { const cc = CC[s.countrySlug], p = places.get(key(cc, s.lat, s.lon)); return p && { ...p, cc, a1: admin1.get(`${cc}.${p.admin1}`) }; };
+export const spotIds = () => spots.map((s) => { const p = townOf(s); return { id: s.id, gid: p?.gid, region: p?.a1?.gid, name: p?.name ?? s.name, lat: s.lat, lon: s.lon }; });
+
+if (process.argv[1]?.endsWith('build-names.ts')) main();
+function main() {
 // Best alternate name per (geonameid, language): preferred > short > other; Latin script only, no colloquial/historic.
 const LATIN = /^[\p{Script=Latin}\p{N}\s'’.,()\-]+$/u;
 const best = new Map<string, { name: string; score: number }>();
@@ -131,9 +140,50 @@ for (const s of spots) for (const l of LANGS) {
     out[s.id][l] = [out[s.id][l]?.[0] ?? s.name, regionName.get(k)!];
   }
 }
-writeFileSync('data/names.json', JSON.stringify(out) + '\n');
+// ---- the other languages: Wikidata labels ----
+const wd: Record<string, { l: Record<string, string> }> = JSON.parse(readFileSync(`${RAW}/wd-names.json`, 'utf8'));
+const towns: Record<string, Record<string, string>> = {}, regions: Record<string, Record<string, string>> = {};
+for (const [k, r] of regionName) { const [l, key] = [k.slice(0, 2), k.slice(3)]; (regions[key] ??= {})[l] = r; }
+const GREEK = /^[\p{Script=Greek}\p{N}\s'’´.,()\-–]+$/u, CYRILLIC = /^[\p{Script=Cyrillic}\p{N}\s'’.,()\-–]+$/u;
+const SCRIPT: Partial<Record<MoreLang, RegExp>> = { el: GREEK, bg: CYRILLIC };
+const missingOwn: string[] = [];
+// Towns whose label is missing or written in the wrong alphabet.
+const TOWN_FIX: Record<string, Partial<Record<MoreLang, string>>> = {
+  'Constanţa': { ro: 'Constanța', es: 'Constanza', pt: 'Constança', nl: 'Constanța', pl: 'Konstanca', cs: 'Konstanca', sk: 'Konstanca', hu: 'Konstanca', hr: 'Constanța', bg: 'Констанца', el: 'Κωνστάντζα', sv: 'Constanța', da: 'Constanța', no: 'Constanța', fi: 'Constanța' },
+  'Donostia / San Sebastián': { ...Object.fromEntries(MORE_LANGS.map((l) => [l, 'San Sebastián'])), bg: 'Сан Себастиан', el: 'Σαν Σεμπαστιάν' },
+  Cadiz: { ...Object.fromEntries(MORE_LANGS.map((l) => [l, 'Cádiz'])), pl: 'Kadyks', pt: 'Cádis', bg: 'Кадис', el: 'Κάδιθ' },
+  Páros: { el: 'Πάρος' }, Milos: { el: 'Μήλος' }, Síkinos: { el: 'Σίκινος' }, Edipsos: { el: 'Αιδηψός' }, Chálki: { el: 'Χάλκη' }, Balgarevo: { bg: 'Българево' },
+};
+const labelIn = (l: MoreLang, gid?: string) => { const v = gid ? wd[gid]?.l[l === 'no' ? 'nb' : l] : undefined; return v && (SCRIPT[l] ?? LATIN).test(v) ? v : undefined; };
+for (const s of spots) {
+  const key = `${s.countrySlug}/${s.regionSlug}`, gid = townOf(s)?.a1?.gid, r = (regions[key] ??= {});
+  if (!gid && s.countrySlug !== 'monaco') continue;
+  for (const l of MORE_LANGS) r[l] ??= s.countrySlug === 'monaco' ? DEFS[l].countries.monaco
+    : MORE_REGIONS[key]?.[l] ?? (labelIn(l, gid) ? cleanRegion(labelIn(l, gid)!) : LOCAL_REGIONS[key] ?? r.en ?? s.region);
+}
+for (const s of spots) {
+  const p = townOf(s), key = `${s.countrySlug}/${s.regionSlug}`, t: Record<string, string> = {};
+  for (const l of LANGS) if (out[s.id]?.[l] && out[s.id][l]![0] !== s.name) t[l] = out[s.id][l]![0];
+  for (const l of MORE_LANGS) {
+    // Same rule as above for French towns, except where the alphabet changes (Saint-Tropez is written Сен Тропе in Bulgarian).
+    const keepFrench = !p || (p.cc === 'FR' && s.pop < 100_000 && !SCRIPT[l]);
+    const plain = (x: string) => x.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+    const wdName = TOWN_FIX[p?.name ?? '']?.[l] ?? (keepFrench ? undefined : labelIn(l, p!.gid)?.replace(/\s*\(.*\)$/, '').replace(/,.*$/, '').replace(/^(Δήμος|Община|Gmina|Općina|Municipi[ou]\S*|Gemeente|Comune|Concello|Freguesia) .*$/, '').trim());
+    // "Estación de Sete Rios", "Ciudad de Cádiz": the town's name is inside a longer label, keep the name alone.
+    const own = wdName && p && wdName !== p.name && plain(wdName) !== plain(p.name) && plain(wdName).includes(plain(p.name)) ? p.name : wdName;
+    if (!own && s.countrySlug === DEFS[l].own) missingOwn.push(`${l}: ${s.name}`);
+    // No label: the local name (the French one only for places added by hand).
+    const name = own || (p && p.cc !== 'FR' ? p.name : s.name);
+    if (name !== s.name) t[l] = name;
+  }
+  if (Object.keys(t).length) towns[s.id] = t;
+}
+writeFileSync('data/names.json', JSON.stringify({ towns, regions }) + '\n');
+console.log(`No name in their own language: ${missingOwn.join(', ')}`);
+for (const l of MORE_LANGS) console.log(`\n[${l}] ${Object.entries(regions).map(([, v]) => v[l]).join(' | ')}`);
 console.log(`${found}/${spots.length} spots matched in GeoNames; ${missing.length} kept their French name (manual resorts or moved points)`);
 for (const l of LANGS) {
   const regs = new Set([...regionName.entries()].filter(([k]) => k.startsWith(`${l}:`)).map(([k, v]) => `${k.split(':')[1].split('/')[0]}: ${v}`));
   console.log(`\n[${l}] ${regs.size} regions:\n${[...regs].join(' | ')}`);
+}
 }

@@ -1,7 +1,8 @@
 // After the build: move dist/client/<lang>/404/index.html to dist/client/<lang>/404.html, where Cloudflare Pages looks for it.
 import { existsSync, renameSync, rmdirSync } from 'node:fs';
+import { LANGS } from '../src/i18n/langs.ts';
 
-for (const lang of ['fr', 'en', 'de', 'it']) {
+for (const lang of LANGS) {
   const from = `dist/client/${lang}/404/index.html`;
   if (!existsSync(from)) continue;
   renameSync(from, `dist/client/${lang}/404.html`);

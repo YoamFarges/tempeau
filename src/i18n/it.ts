@@ -1,4 +1,5 @@
 // Italian interface text and grammar. Same shape as fr.ts.
+import { isBeachName } from '../lib/beach-names';
 import type { Dict } from './fr';
 import type { SeaForms } from './places';
 import { title as T60, desc as D155 } from './fit';
@@ -11,7 +12,9 @@ const dayFmt = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric
 const MONTHS = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
 
 /** "a Nizza", "ad Alghero" */
-const atPlace = (name: string) => (/^[Aa]/.test(name) ? `ad ${name}` : `a ${name}`);
+const atPlace = (name: string) => isBeachName(name) && !/^(Cal[ae]|Porto|Torre|Punta|Marina|Praia|Playa|Platja|Plage|Lido)\b/.test(name)
+  ? (/^(Spiaggi|Bai)a /.test(name) ? `alla ${name.charAt(0).toLowerCase()}${name.slice(1)}` : `alla spiaggia ${name}`)
+  : (/^[Aa]/.test(name) ? `ad ${name}` : `a ${name}`);
 /** "a luglio", "ad agosto" */
 const inMonth = (m: string) => (/^a/.test(m) ? `ad ${m}` : `a ${m}`);
 
@@ -130,7 +133,7 @@ export const it: Dict = {
       denied: 'Posizione negata o non disponibile. Scrivi il nome di una località.',
     },
     footer: {
-      disclaimer: "SeaTemp indica la temperatura dell'acqua di oltre 3.500 spiagge e località costiere in Europa, aggiornata in tempo reale appena sono disponibili le misure satellitari.",
+      disclaimer: "SeaTemp indica la temperatura dell'acqua di oltre 4.800 spiagge e località costiere in Europa, aggiornata in tempo reale appena sono disponibili le misure satellitari.",
       nav: 'Tutti i mari e i paesi',
       seas: 'I mari',
       countries: 'I paesi',

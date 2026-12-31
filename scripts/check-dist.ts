@@ -2,10 +2,11 @@
 // The build drops measurements older than MAX_SST_AGE_DAYS (src/lib/data.ts); if NOAA has been down for a few days,
 // every place comes out empty. Then this check fails, nothing is deployed, and Cloudflare keeps serving the last good build.
 import { readFileSync } from 'node:fs';
+import { LANGS } from '../src/i18n/langs';
 
 const MIN_SHARE = 0.9; // a few cells can be missing (ice, coast masked by the satellite grid); not more
 let failed = false;
-for (const lang of ['fr', 'en', 'de', 'it']) {
+for (const lang of LANGS) {
   const points: { w: number | null }[] = JSON.parse(readFileSync(`dist/client/${lang}/points.json`, 'utf8'));
   const withData = points.filter((p) => p.w != null).length;
   const share = withData / points.length;

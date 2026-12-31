@@ -11,7 +11,7 @@ import MonthGrid from '../components/MonthGrid.astro';
 import GroupTable from '../components/GroupTable.astro';
 import {
   regions, departments, byWaterTemp, mapPoints, countryUrl, regionUrl, deptUrl, spotUrl, homeUrl, sectionUrl, average, averageNormal,
-  groupHistory, groupPhoto, groupMonth, rangeNow, countryMonthUrl, MONTH_PAGES_MIN_SPOTS, type Country,
+  groupHistory, groupPhoto, groupMonth, rangeNow, countryMonthUrl, hasCountryMonths, type Country,
 } from '../lib/data';
 import { breadcrumbLd } from '../lib/seo';
 import { T, proseOf, type Lang } from '../i18n';
@@ -33,7 +33,7 @@ const title = t.country.title(where);
 const description = t.country.description(where, avg != null ? t.num(avg) : null, warm ? { v: t.num(warm.water), name: warm.name } : null, country.spots.length);
 const intro = proseOf(lang).hubIntro(country.spots, where, country.key, group.normals, group.period);
 const months = Array.from({ length: 12 }, (_, i) => groupMonth(country.spots, i));
-const hasMonthPages = country.spots.length >= MONTH_PAGES_MIN_SPOTS;
+const hasMonthPages = hasCountryMonths(country);
 const depts = country.key === 'france' ? departments(lang) : [];
 const photo = groupPhoto(country.spots);
 ---

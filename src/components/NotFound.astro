@@ -1,7 +1,7 @@
 ---
 // Body of the "page not found" pages (/404.html and /fr/404.html, /en/404.html…): what happened, then the ways back in.
 import { homeUrl, sectionUrl } from '../lib/data';
-import { T, LANG_META, LANGS, type Lang } from '../i18n';
+import { T, LANG_META, LANGS, hasGuides, type Lang } from '../i18n';
 import { NOT_FOUND } from '../i18n/notfound';
 interface Props { lang: Lang; allLangs?: boolean }
 const { lang, allLangs = false } = Astro.props;
@@ -16,7 +16,7 @@ const x = NOT_FOUND[lang];
     <li><a href={homeUrl(lang)}>{x.home}</a></li>
     <li><a href={sectionUrl(lang, 'countries')}>{t.ui.countries}</a></li>
     <li><a href={sectionUrl(lang, 'seas')}>{t.ui.seas}</a></li>
-    <li><a href={sectionUrl(lang, 'guides')}>{t.ui.guides}</a></li>
+    {hasGuides(lang) && <li><a href={sectionUrl(lang, 'guides')}>{t.ui.guides}</a></li>}
   </ul>
-  {allLangs && <ul class="chips">{LANGS.filter((l) => l !== lang).map((l) => <li><a href={homeUrl(l)} lang={l} hreflang={l}>{LANG_META[l].name}</a></li>)}</ul>}
+  {allLangs && <ul class="chips">{LANGS.filter((l) => l !== lang).map((l) => <li><a href={homeUrl(l)} lang={l} hreflang={LANG_META[l].html}>{LANG_META[l].name}</a></li>)}</ul>}
 </header>

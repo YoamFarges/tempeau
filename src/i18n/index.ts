@@ -9,11 +9,13 @@ import { prose as proseEn } from './prose/en';
 import { prose as proseDe } from './prose/de';
 import { prose as proseIt } from './prose/it';
 import type { Prose } from './prose/common';
+import { MORE_LANGS, type MoreLang } from './more/defs';
+import { more } from './more';
 
-const DICTS: Record<Lang, Dict> = { fr, en, de, it };
-const PROSE: Record<Lang, Prose> = { fr: proseFr, en: proseEn, de: proseDe, it: proseIt };
+const DICTS: Record<Lang, Dict> = { fr, en, de, it, ...Object.fromEntries(MORE_LANGS.map((l) => [l, more[l].dict])) as Record<MoreLang, Dict> };
+const PROSE: Record<Lang, Prose> = { fr: proseFr, en: proseEn, de: proseDe, it: proseIt, ...Object.fromEntries(MORE_LANGS.map((l) => [l, more[l].prose])) as Record<MoreLang, Prose> };
 
 export const T = (lang: Lang): Dict => DICTS[lang];
 export const proseOf = (lang: Lang): Prose => PROSE[lang];
-export { LANGS, LANG_META, DEFAULT_LANG, isLang, type Lang } from './langs';
+export { LANGS, LANG_META, DEFAULT_LANG, isLang, hasGuides, type Lang } from './langs';
 export type { Dict };

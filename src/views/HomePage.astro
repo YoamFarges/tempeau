@@ -9,10 +9,11 @@ import AdSlot from '../components/AdSlot.astro';
 import TempPill from '../components/TempPill.astro';
 import Destinations from '../components/Destinations.astro';
 import { getCollection } from 'astro:content';
-import { spotsOf, countries, seas, byWaterTemp, spotUrl, countryUrl, seaUrl, sectionUrl, average, averageNormal, groupPhoto, knownSpots, seaForms } from '../lib/data';
+import { spotsOf, countries, seas, byWaterTemp, spotUrl, countryUrl, seaUrl, sectionUrl, average, averageNormal, groupPhoto, knownSpots, seaForms, OWN_COUNTRY } from '../lib/data';
 import { guideHref } from '../lib/routes';
 import { PARENT_SEA } from '../lib/geo';
-import { T, LANG_META, type Lang } from '../i18n';
+import { T, LANG_META, hasGuides, type Lang } from '../i18n';
+import { more, isMore } from '../i18n/more';
 
 interface Props { lang: Lang; alts: Partial<Record<Lang, string>> }
 const { lang, alts } = Astro.props;
@@ -30,7 +31,7 @@ function onePer<T>(list: T[], key: (x: T) => string, max = 1): T[] {
   });
 }
 // Second ranking: the country readers of this language know best (France for French readers, Germany for German ones).
-const HOME_COUNTRY: Record<Lang, string> = { fr: 'france', en: 'espagne', de: 'allemagne', it: 'italie' };
+const HOME_COUNTRY = { ...OWN_COUNTRY, en: 'espagne' };
 const homeCountry = countries(lang).find((c) => c.key === HOME_COUNTRY[lang])!;
 const known = knownSpots(spots);
 const warmestByCountry = onePer(ranked.filter((s) => known.has(s.id)), (s) => s.countryKey).slice(0, 8);
@@ -129,21 +130,24 @@ const photo = groupPhoto(spots);
     </section>
   )}
 
-  <section class="section">
-    <div class="section-head row">
-      <h2>{t.home.guides}</h2>
-      <a href={sectionUrl(lang, 'guides')}>{t.ui.readMore}</a>
-    </div>
-    <ul class="guide-list">
-      {guides.map((g) => <li><a href={guideHref(g)}><strong>{g.data.title}</strong><span>{g.data.description}</span></a></li>)}
-    </ul>
-  </section>
+  {hasGuides(lang) && (
+    <section class="section">
+      <div class="section-head row">
+        <h2>{t.home.guides}</h2>
+        <a href={sectionUrl(lang, 'guides')}>{t.ui.readMore}</a>
+      </div>
+      <ul class="guide-list">
+        {guides.map((g) => <li><a href={guideHref(g)}><strong>{g.data.title}</strong><span>{g.data.description}</span></a></li>)}
+      </ul>
+    </section>
+  )}
 
   <section class="section cols">
     <div>
       <h2>{t.home.howTo}</h2>
     </div>
     <div class="prose">
+      {isMore(lang) && more[lang].howTo.map((p) => <p>{p}</p>)}
       {lang === 'fr' && (
         <>
           <p>

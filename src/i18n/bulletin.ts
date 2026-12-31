@@ -2,6 +2,8 @@
 // Sentences only say what the figures show: a change or a gap under 0.2° is written as "no change" / "normal".
 // Writing rules: .claude/skills/ecriture-humaine/SKILL.md.
 import type { Lang } from './langs';
+import { MORE_LANGS, type MoreLang } from './more/defs';
+import { more } from './more';
 
 type N = (v: number) => string; // a number with one decimal, in the language's format
 export type BulletinText = {
@@ -131,4 +133,4 @@ const it: BulletinText = {
   feedTitle: 'SeaTemp: il bollettino settimanale', homeTitle: 'Il punto della settimana',
 };
 
-export const BULLETIN_TEXT: Record<Lang, BulletinText> = { fr, en, de, it };
+export const BULLETIN_TEXT: Record<Lang, BulletinText> = { fr, en, de, it, ...Object.fromEntries(MORE_LANGS.map((l) => [l, more[l].bulletin])) as Record<MoreLang, BulletinText> };

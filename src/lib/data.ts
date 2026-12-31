@@ -8,6 +8,8 @@ import placesJson from '../../data/places.json';
 import deptJson from '../../data/departments.json';
 import crwCellsJson from '../../data/crw-cells.json';
 import { slugify } from './geo';
+import { DEFS, MORE_LANGS } from '../i18n/more/defs';
+import { addBeachName } from './beach-names';
 import { LANGS, type Lang } from '../i18n/langs';
 import { COUNTRY_NAMES, SEA_SLUGS, SEA_FORMS, MONTH_NAMES, MONTH_SLUGS, SEGMENTS, slugFor } from '../i18n/places';
 
@@ -21,6 +23,8 @@ type RawSpot = {
   region: string; regionSlug: string;
   lat: number; lon: number; sea: Sea; pop: number;
   cell: string; // NOAA OISST grid cell "latIdx_lonIdx"
+  kind?: 'beach'; // a beach with its own page (scripts/build-beaches.ts); towns have none. Its population is 0.
+  names?: Partial<Record<Lang, string>>; // beaches: the name in another alphabet
 };
 /**
  * A spot in one language: names and slugs in that language, everything else shared. `id` (built from the French slugs)
@@ -33,9 +37,13 @@ type CellSst = { daily: [string, number][]; months: Record<string, [number, numb
 type Climate = { period: string; source: string; cells: Record<string, { months: number[]; min: number[]; max: number[] }> };
 
 const rawSpots = spotsJson as RawSpot[];
-const localNames = namesJson as Record<string, Partial<Record<Lang, [string, string]>>>;
-/** Number of spots (the same in every language). */
+/** Names that differ from the French ones: towns by spot id, regions by key ("france/bretagne"). */
+const localNames = namesJson as unknown as { towns: Record<string, Partial<Record<Lang, string>>>; regions: Record<string, Partial<Record<Lang, string>>> };
+/** Number of spots (the same in every language): towns, and beaches with a page of their own. */
 export const SPOT_COUNT = rawSpots.length;
+export const BEACH_COUNT = rawSpots.filter((r) => r.kind === 'beach').length;
+export const TOWN_COUNT = SPOT_COUNT - BEACH_COUNT;
+export const isBeach = (s: { kind?: 'beach' }) => s.kind === 'beach';
 const indexById = new Map(rawSpots.map((r, i) => [r.id, i]));
 /** Position of a spot in every language list, /{lang}/points.json and /normals.json (the same order everywhere). */
 export const spotIndex = (s: { id: string }) => indexById.get(s.id)!;
@@ -51,8 +59,10 @@ export function spotsOf(lang: Lang): Spot[] {
   const used = new Set<string>();
   list = rawSpots.map((r) => {
     const base: Spot = { ...r, lang, countryKey: r.countrySlug, regionKey: `${r.countrySlug}/${r.regionSlug}` };
+    const name = r.names?.[lang] ?? localNames.towns[r.id]?.[lang] ?? r.name;
+    if (r.kind === 'beach') addBeachName(name);
     if (lang === 'fr') return base;
-    const [name, region] = localNames[r.id]?.[lang] ?? [r.name, r.region];
+    const region = localNames.regions[base.regionKey]?.[lang] ?? r.region;
     const country = countryName(lang, r.countrySlug, r.country);
     const countrySlug = countrySlugOf(lang, r.countrySlug, r.country), regionSlug = slugFor(lang, region) || r.regionSlug;
     let slug = slugFor(lang, name) || r.slug;
@@ -270,16 +280,18 @@ export const monthUrl = (i: number, lang: Lang) => `/${lang}/${SEGMENTS[lang].mo
 export const seaMonthUrl = (sea: Sea, i: number, lang: Lang) => `${seaUrl(sea, lang)}${MONTH_SLUGS[lang][i]}/`;
 export const countryMonthUrl = (c: In & Pick<Spot, 'countrySlug'>, i: number) => `${countryUrl(c)}${SEGMENTS[c.lang].months}/${MONTH_SLUGS[c.lang][i]}/`;
 /** Countries big enough for their own month-by-month pages. */
-export const MONTH_PAGES_MIN_SPOTS = 10;
+const MONTH_PAGES_MIN_SPOTS = 10;
+export const hasCountryMonths = (c: Pick<Country, 'spots'>) => townsOf(c.spots).length >= MONTH_PAGES_MIN_SPOTS;
+/** Beaches share the monthly normals and the region of the towns around them: thresholds count towns only. */
+export const townsOf = <T extends Spot>(list: T[]): T[] => list.filter((s) => !isBeach(s));
 // Regions with their own month pages (/fr/france/bretagne/mois/juin/): the big ones, plus holiday regions people search by
-// name. Each region costs 48 files (12 months × 4 languages) and Cloudflare Pages' free plan stops at 20,000: count
-// the files in dist/client/ before adding many.
+// name. Beaches don't count: they share the monthly normals of the towns around them.
 const REGION_MONTHS_MIN_SPOTS = 30;
 const REGION_MONTHS_EXTRA = new Set([
   'france/corse', 'france/hauts-de-france', 'espagne/pays-basque', 'portugal/faro', 'portugal/madere', 'grece/iles-ioniennes',
   'croatie/istrie', 'croatie/dubrovnik-neretva', 'croatie/zadar', 'italie/latium', 'italie/venetie',
 ]);
-export const hasRegionMonths = (r: Pick<Region, 'key' | 'spots'>) => r.spots.length >= REGION_MONTHS_MIN_SPOTS || REGION_MONTHS_EXTRA.has(r.key);
+export const hasRegionMonths = (r: Pick<Region, 'key' | 'spots'>) => townsOf(r.spots).length >= REGION_MONTHS_MIN_SPOTS || REGION_MONTHS_EXTRA.has(r.key);
 export const regionMonthUrl = (r: In & Pick<Spot, 'countrySlug' | 'regionSlug'>, i: number) => `${regionUrl(r)}${SEGMENTS[r.lang].months}/${MONTH_SLUGS[r.lang][i]}/`;
 /** The region of a spot (with its spots), in the spot's language. */
 export const regionOf = (s: Spot): Region => regions(s.lang).find((r) => r.key === s.regionKey)!;
@@ -296,7 +308,7 @@ export function countries(lang: Lang): Country[] {
       if (!map.has(s.countryKey)) map.set(s.countryKey, { lang, key: s.countryKey, name: s.country, slug: s.countrySlug, countrySlug: s.countrySlug, spots: [] });
       map.get(s.countryKey)!.spots.push(s);
     }
-    countryCache.set(lang, [...map.values()].sort((a, b) => b.spots.length - a.spots.length));
+    countryCache.set(lang, [...map.values()].sort((a, b) => townsOf(b.spots).length - townsOf(a.spots).length));
   }
   return countryCache.get(lang)!;
 }
@@ -392,7 +404,7 @@ export function average(list: Spot[]): number | null {
 type Nav = { seas: { name: string; url: string; avg: number | null }[]; countries: { name: string; url: string; avg: number | null; main: boolean }[] };
 /** Countries listed first in the menus (the big seaside destinations); the reader's own country leads, the others follow in alphabetical order. */
 const MAIN_COUNTRIES = ['france', 'espagne', 'italie', 'grece', 'portugal', 'croatie', 'royaume-uni', 'allemagne'];
-const OWN_COUNTRY: Record<Lang, string> = { fr: 'france', en: 'royaume-uni', de: 'allemagne', it: 'italie' };
+export const OWN_COUNTRY = { fr: 'france', en: 'royaume-uni', de: 'allemagne', it: 'italie', ...Object.fromEntries(MORE_LANGS.map((l) => [l, DEFS[l].own])) } as Record<Lang, string>;
 const mainRank = (lang: Lang, key: string) => (key === OWN_COUNTRY[lang] ? -1 : MAIN_COUNTRIES.indexOf(key));
 const navCache = new Map<Lang, Nav>();
 export function navData(lang: Lang): Nav {
@@ -455,10 +467,11 @@ export function placesNear(s: Spot, km = 8): (Place & { km: number })[] {
   for (let i = -1; i <= 1; i++) for (let j = -2; j <= 2; j++) {
     for (const p of placeGrid.get(`${la + i}_${lo + j}`) ?? []) {
       const d = distanceKm(s, { lat: p.a, lon: p.o });
+      if (isBeach(s) && p.t === 'beach' && d < 0.5) continue; // the beach itself, under another spelling
       if (d <= km) out.push({ ...p, km: Math.max(1, Math.round(d)) });
     }
   }
-  const seen = new Set<string>();
+  const seen = new Set<string>(isBeach(s) ? [s.name.toLowerCase(), spotIn('fr', s.id).name.toLowerCase()] : []);
   return out.sort((a, b) => a.km - b.km).filter((p) => !seen.has(p.n.toLowerCase()) && seen.add(p.n.toLowerCase()));
 }
 /** Nearest big town (≥ 100,000 inhabitants) within 80 km, other than the spot itself. */

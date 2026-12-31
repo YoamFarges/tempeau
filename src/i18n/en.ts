@@ -1,4 +1,5 @@
 // English interface text and grammar (British spelling). Same shape as fr.ts.
+import { isBeachName } from '../lib/beach-names';
 import type { Dict } from './fr';
 import type { SeaForms } from './places';
 import { title as T60, desc as D155 } from './fit';
@@ -14,7 +15,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const THE = new Set(['United Kingdom', 'Netherlands', 'Peloponnese', 'Westfjords', 'Marche', 'Azores', 'Capital Region of Denmark', 'South Aegean', 'North Aegean']);
 const withThe = (name: string) => (THE.has(name) || /(Islands|Region|Community|Country)$/.test(name) ? `the ${name}` : name);
 const inPlace = (name: string) => `in ${withThe(name)}`;
-const atPlace = (name: string) => `in ${name}`;
+const atPlace = (name: string) => (isBeachName(name) ? `at ${name}` : `in ${name}`);
 
 export const en: Dict = {
   lang: 'en',
@@ -100,7 +101,7 @@ export const en: Dict = {
       denied: 'Location refused or unavailable. Type the name of a town instead.',
     },
     footer: {
-      disclaimer: 'SeaTemp gives the water temperature at more than 3,500 beaches and coastal towns in Europe, updated in real time as soon as satellite readings are available.',
+      disclaimer: 'SeaTemp gives the water temperature at more than 4,800 beaches and coastal towns in Europe, updated in real time as soon as satellite readings are available.',
       nav: 'All seas and countries',
       seas: 'Seas',
       countries: 'Countries',

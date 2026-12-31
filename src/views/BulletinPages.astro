@@ -7,7 +7,7 @@ import AdSlot from '../components/AdSlot.astro';
 import TempPill from '../components/TempPill.astro';
 import PhotoCredit from '../components/PhotoCredit.astro';
 import { breadcrumbLd } from '../lib/seo';
-import { homeUrl, spotIn, spotUrl, regions, regionUrl, countries, seaName, seaUrl, photoOf, photoSrc, CLIMATE_PERIOD } from '../lib/data';
+import { homeUrl, spotIn, spotUrl, regions, regionUrl, countries, seaName, seaUrl, photoOf, photoSrc, CLIMATE_PERIOD, OWN_COUNTRY } from '../lib/data';
 import { bulletins, bulletinUrl, bulletinsUrl, feedUrl, type Bulletin } from '../lib/bulletin';
 import { BULLETIN_TEXT } from '../i18n/bulletin';
 import { T, LANG_META, type Lang } from '../i18n';
@@ -28,7 +28,7 @@ const place = (p: { id: string; v: number }) => { const s = spotIn(lang, p.id); 
 const view = b && (() => {
   const byKey = new Map(regions(lang).map((r) => [r.key, r]));
   const regs = b.regions.flatMap((r) => { const g = byKey.get(r.key); return g ? [{ ...r, name: g.name, sub: g.country, url: regionUrl(g) }] : []; });
-  const own = countries(lang).find((c) => b.warmestIn[c.key] && c.key === { fr: 'france', en: 'royaume-uni', de: 'allemagne', it: 'italie' }[lang]);
+  const own = countries(lang).find((c) => b.warmestIn[c.key] && c.key === OWN_COUNTRY[lang]);
   const seasRows = b.seas.map((s) => ({ ...s, name: seaName(s.sea, lang), url: seaUrl(s.sea, lang) })).sort((a, c) => c.avg - a.avg);
   const gap = [...seasRows].filter((s) => s.anom != null && Math.abs(s.anom) >= 0.5).sort((a, c) => Math.abs(c.anom!) - Math.abs(a.anom!))[0];
   const i = bulletins.findIndex((o) => o.date === b.date);

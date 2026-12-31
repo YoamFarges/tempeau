@@ -1,5 +1,0 @@
-{
-  "version": 1,
-  "include": ["/", "/fr/*", "/en/*", "/de/*", "/it/*"],
-  "exclude": ["/fr/feed.xml", "/en/feed.xml", "/de/feed.xml", "/it/feed.xml", "/fr/points.json", "/en/points.json", "/de/points.json", "/it/points.json", "/fr/places.json", "/en/places.json", "/de/places.json", "/it/places.json"]
-}

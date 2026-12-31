@@ -1,5 +1,5 @@
 ---
-// "/" — on Cloudflare, functions/[[path]].ts answers first and redirects to /fr/, /en/, /de/ or /it/ from the cookie or the
+// "/" — on Cloudflare, functions/[[path]].ts answers first and redirects to /fr/, /en/, /de/… from the cookie or the
 // browser's Accept-Language. This page is the fallback (local preview, or if the function is down): the same choice in
 // the browser, and plain links for crawlers and visitors without JavaScript.
 import { LANGS, LANG_META, DEFAULT_LANG } from '../i18n';
@@ -11,14 +11,14 @@ const site = Astro.site!;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SeaTemp · Sea temperature in Europe</title>
-    <meta name="description" content="Sea temperature today in 3,500 European coastal towns. Température de la mer · Wassertemperatur · Temperatura del mare." />
+    <meta name="description" content="Sea temperature today in 4,800 European beaches and coastal towns. Température de la mer · Wassertemperatur · Temperatura del mare." />
     <link rel="canonical" href={new URL('/', site).href} />
     {LANGS.map((l) => <link rel="alternate" hreflang={LANG_META[l].html} href={new URL(`/${l}/`, site).href} />)}
     <link rel="alternate" hreflang="x-default" href={new URL('/', site).href} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script is:inline define:vars={{ langs: LANGS, fallback: DEFAULT_LANG }}>
       const saved = (document.cookie.match(/(?:^|; )tempeau_lang=([a-z]{2})/) || [])[1];
-      const asked = (navigator.languages || [navigator.language || '']).map((l) => l.slice(0, 2).toLowerCase());
+      const asked = (navigator.languages || [navigator.language || '']).map((l) => l.slice(0, 2).toLowerCase()).map((l) => (l === 'nb' || l === 'nn' ? 'no' : l));
       const lang = [saved, ...asked].find((l) => langs.includes(l)) || fallback;
       location.replace(`/${lang}/`);
     </script>

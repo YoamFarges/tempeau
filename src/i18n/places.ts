@@ -2,6 +2,16 @@
 // Keys are the French slugs used in data/spots.json (countries) and src/lib/geo.ts (seas): they never change.
 import type { Lang } from './langs';
 import type { Sea } from '../lib/geo';
+import { DEFS, MORE_LANGS, seaFormsOf, type LangDef, type MoreLang } from './more/defs';
+
+// Greek and Bulgarian addresses are written in Latin letters, the way road signs do (Χανιά → chania, Бургас → burgas).
+const TRANSLIT: Partial<Record<Lang, Record<string, string>>> = {
+  el: { 'ου': 'ou', 'αυ': 'av', 'ευ': 'ev', 'μπ': 'b', 'ντ': 'nt', 'γγ': 'ng', 'γκ': 'gk', 'α': 'a', 'β': 'v', 'γ': 'g', 'δ': 'd', 'ε': 'e', 'ζ': 'z', 'η': 'i', 'θ': 'th', 'ι': 'i', 'κ': 'k', 'λ': 'l', 'μ': 'm', 'ν': 'n', 'ξ': 'x', 'ο': 'o', 'π': 'p', 'ρ': 'r', 'σ': 's', 'ς': 's', 'τ': 't', 'υ': 'y', 'φ': 'f', 'χ': 'ch', 'ψ': 'ps', 'ω': 'o' },
+  bg: { 'а': 'a', 'б': 'b', 'в': 'v', 'г': 'g', 'д': 'd', 'е': 'e', 'ж': 'zh', 'з': 'z', 'и': 'i', 'й': 'y', 'к': 'k', 'л': 'l', 'м': 'm', 'н': 'n', 'о': 'o', 'п': 'p', 'р': 'r', 'с': 's', 'т': 't', 'у': 'u', 'ф': 'f', 'х': 'h', 'ц': 'ts', 'ч': 'ch', 'ш': 'sh', 'щ': 'sht', 'ъ': 'a', 'ь': 'y', 'ю': 'yu', 'я': 'ya' },
+};
+
+/** The same table for the languages of src/i18n/more/. */
+const more = <T>(f: (d: LangDef, l: MoreLang) => T) => Object.fromEntries(MORE_LANGS.map((l) => [l, f(DEFS[l], l)])) as Record<MoreLang, T>;
 
 /** Name of each country, by French slug. French names come from data/spots.json. */
 export const COUNTRY_NAMES: Record<Exclude<Lang, 'fr'>, Record<string, string>> = {
@@ -26,6 +36,7 @@ export const COUNTRY_NAMES: Record<Exclude<Lang, 'fr'>, Record<string, string>> 
     suede: 'Svezia', finlande: 'Finlandia', estonie: 'Estonia', lettonie: 'Lettonia', lituanie: 'Lituania', pologne: 'Polonia',
     islande: 'Islanda', 'iles-feroe': 'Isole Fær Øer', bulgarie: 'Bulgaria', roumanie: 'Romania',
   },
+  ...more((d) => d.countries),
 };
 
 /** URL slug of each sea. */
@@ -50,6 +61,7 @@ export const SEA_SLUGS: Record<Lang, Record<Sea, string>> = {
     'mer-d-irlande': 'mare-d-irlanda', mediterranee: 'mar-mediterraneo', adriatique: 'mare-adriatico', 'mer-egee': 'mar-egeo',
     'mer-ionienne': 'mar-ionio', 'mer-tyrrhenienne': 'mar-tirreno', 'mer-noire': 'mar-nero',
   },
+  ...more((d, l) => Object.fromEntries(Object.entries(d.seas).map(([k, v]) => [k, slugFor(l, v.name)])) as Record<Sea, string>),
 };
 
 export const MONTH_NAMES: Record<Lang, string[]> = {
@@ -57,12 +69,14 @@ export const MONTH_NAMES: Record<Lang, string[]> = {
   en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   de: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
   it: ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
+  ...more((d) => d.months),
 };
 export const MONTH_SLUGS: Record<Lang, string[]> = {
   fr: ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'],
   en: ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'],
   de: ['januar', 'februar', 'maerz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember'],
   it: ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
+  ...more((d, l) => d.months.map((m) => slugFor(l, m))),
 };
 
 /** Section words in URLs: /fr/mers/, /en/seas/, /de/meere/… */
@@ -71,6 +85,7 @@ export const SEGMENTS: Record<Lang, Record<'seas' | 'months' | 'countries' | 'gu
   en: { seas: 'seas', months: 'months', countries: 'countries', guides: 'guides', bulletin: 'weekly-report', legal: 'legal-notice', privacy: 'privacy', credits: 'photo-credits' },
   de: { seas: 'meere', months: 'monate', countries: 'laender', guides: 'ratgeber', bulletin: 'wochenbericht', legal: 'impressum', privacy: 'datenschutz', credits: 'bildnachweis' },
   it: { seas: 'mari', months: 'mesi', countries: 'paesi', guides: 'guide', bulletin: 'bollettino', legal: 'note-legali', privacy: 'privacy', credits: 'crediti-foto' },
+  ...more((d) => d.paths),
 };
 
 /**
@@ -138,11 +153,24 @@ export const SEA_FORMS: Record<Lang, Record<Sea, SeaForms>> = {
     'mer-tyrrhenienne': { name: 'Mar Tirreno', short: 'Tirreno', the: 'il Tirreno', of: 'del Tirreno', in: 'nel Tirreno' },
     'mer-noire': { name: 'Mar Nero', short: 'Mar Nero', the: 'il Mar Nero', of: 'del Mar Nero', in: 'nel Mar Nero' },
   },
+  ...more((_, l) => seaFormsOf(l)),
 };
+
+function translit(s: string, map: Record<string, string>): string {
+  s = s.toLowerCase().normalize('NFC').replace(/[άέήίόύώϊϋΐΰ]/g, (c) => c.normalize('NFD')[0]);
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    const two = map[s.slice(i, i + 2)];
+    if (two && s.length > i + 1) { out += two; i++; } else out += map[s[i]] ?? s[i];
+  }
+  return out;
+}
 
 /** URL slug in a given language: German writes ä as ae (Ärmelkanal → aermelkanal), the others drop accents. */
 export function slugFor(lang: Lang, s: string): string {
   if (lang === 'de') s = s.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss');
+  const map = TRANSLIT[lang];
+  if (map) s = translit(s, map);
   return s
     .replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/[ðÐ]/g, 'd').replace(/[þÞ]/g, 'th').replace(/[łŁ]/g, 'l').replace(/[ħĦ]/g, 'h')
     .normalize('NFD').replace(/[̀-ͯ]/g, '')

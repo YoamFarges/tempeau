@@ -3,10 +3,12 @@ import '../styles/fonts.css';
 // Same hashed file as the @font-face rule: preloading it lets titles paint in Inter at once (they are the LCP on text pages).
 import interLatin from '@fontsource-variable/inter/files/inter-latin-opsz-normal.woff2?url';
 import interLatinExt from '@fontsource-variable/inter/files/inter-latin-ext-opsz-normal.woff2?url';
+import greek from '@fontsource-variable/inter/files/inter-greek-opsz-normal.woff2?url';
+import cyrillic from '@fontsource-variable/inter/files/inter-cyrillic-opsz-normal.woff2?url';
 import '../styles/global.css';
 import SiteHeader from '../components/SiteHeader.astro';
 import { navData, photoSrc, type Photo, monthUrl, sectionUrl, CURRENT_MONTH } from '../lib/data';
-import { T, LANGS, LANG_META, type Lang } from '../i18n';
+import { T, LANGS, LANG_META, hasGuides, type Lang } from '../i18n';
 import { ADS } from '../site';
 import { BULLETIN_TEXT } from '../i18n/bulletin';
 
@@ -26,6 +28,11 @@ const t = T(lang);
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const nav = navData(lang);
 const meta = LANG_META[lang];
+// Letters outside basic Latin. Where the language itself uses them, the titles do too: the font comes with the page.
+const EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF';
+const ownLetters = lang === 'el' ? [greek, 'U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF']
+  : lang === 'bg' ? [cyrillic, 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116']
+  : ['pl', 'cs', 'sk', 'hu', 'ro', 'hr'].includes(lang) ? [interLatinExt, EXT] : null;
 const altLangs = LANGS.filter((l) => alts[l]);
 ---
 <!doctype html>
@@ -38,10 +45,12 @@ const altLangs = LANGS.filter((l) => alts[l]);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {!noindex && altLangs.map((l) => <link rel="alternate" hreflang={LANG_META[l].html} href={new URL(alts[l]!, Astro.site).href} />)}
-    {/* x-default: visitors whose language we don't have (Spanish, Dutch, Greek…) get the language picker on the home page, English elsewhere. */}
+    {/* x-default: visitors whose language we don't have (Turkish, Estonian…) get the language picker on the home page, English elsewhere. */}
     {!noindex && (home || alts.en) && <link rel="alternate" hreflang="x-default" href={new URL(home ? '/' : alts.en!, Astro.site).href} />}
     {noindex && <meta name="robots" content="noindex,follow" />}
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+    {ownLetters && <link rel="preload" href={ownLetters[0]} as="font" type="font/woff2" crossorigin />}
+    {ownLetters && <style is:inline set:html={`@font-face{font-family:'Inter Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${ownLetters[0]}) format('woff2-variations');unicode-range:${ownLetters[1]}}`} />}
     <link rel="preconnect" href="https://thumb.wikimedia.org" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
@@ -83,7 +92,7 @@ const altLangs = LANGS.filter((l) => alts[l]);
             <p class="footer-title">{t.ui.footer.site}</p>
             <ul>
               <li><a href={sectionUrl(lang, 'bulletin')}>{BULLETIN_TEXT[lang].indexH1}</a></li>
-              <li><a href={sectionUrl(lang, 'guides')}>{t.ui.guidesLink}</a></li>
+              {hasGuides(lang) && <li><a href={sectionUrl(lang, 'guides')}>{t.ui.guidesLink}</a></li>}
               <li><a href={sectionUrl(lang, 'legal')}>{t.ui.footer.legal}</a></li>
               <li><a href={sectionUrl(lang, 'privacy')}>{t.ui.footer.privacy}</a></li>
               {ADS.client && <li><button type="button" class="link-button consent-link">{t.ui.footer.cookies}</button></li>}
@@ -122,7 +131,7 @@ const altLangs = LANGS.filter((l) => alts[l]);
         });
       </script>
     )}
-    <script is:inline define:vars={{ ext: interLatinExt }}>
+    <script is:inline define:vars={{ ext: interLatinExt, range: EXT }}>
       // Latin Extended part of Inter, registered once the page is shown (first gesture, or 3 s after load): the browser
       // then downloads it only if the page uses those letters, which sit in lists far below the title.
       let done = false;
@@ -131,7 +140,7 @@ const altLangs = LANGS.filter((l) => alts[l]);
         done = true;
         document.fonts.add(new FontFace('Inter Variable', `url(${ext}) format("woff2-variations")`, {
           weight: '100 900', style: 'normal', display: 'swap',
-          unicodeRange: 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF',
+          unicodeRange: range,
         }));
       };
       ['scroll', 'pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, add, { once: true, passive: true }));
