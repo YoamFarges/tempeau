@@ -50,7 +50,7 @@ const altLangs = LANGS.filter((l) => alts[l]);
     {noindex && <meta name="robots" content="noindex,follow" />}
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
     {ownLetters && <link rel="preload" href={ownLetters[0]} as="font" type="font/woff2" crossorigin />}
-    {ownLetters && <style is:inline set:html={`@font-face{font-family:'Inter Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${ownLetters[0]}) format('woff2-variations');unicode-range:${ownLetters[1]}}`} />}
+    {ownLetters && <style data-font is:inline set:html={`@font-face{font-family:'Inter Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${ownLetters[0]}) format('woff2-variations');unicode-range:${ownLetters[1]}}`} />}
     <link rel="preconnect" href="https://thumb.wikimedia.org" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />

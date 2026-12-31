@@ -17,13 +17,14 @@ const OUT = 'dist/client';
 type Report = { lang: string; pages: number; files: number; bytes: number; largest: number };
 
 /** Cut a page where the parts shared with its neighbours begin and end: styles, menus, footer. */
-const CUTS = [/<style(?!>@font-face)/, /<\/head>/, /<ul class="lang-list"/, /<dialog class="sheet search-sheet"/, /<main/, /<footer class="site-footer"/];
+const CUTS = [/<style(?! data-font)/, /<\/head>/, /<ul class="lang-list"/, /<dialog class="sheet search-sheet"/, /<main/, /<footer class="site-footer"/];
 function pieces(html: string): string[] {
   const at: number[] = [0];
   for (const cut of CUTS) {
     const from = at.at(-1)!, i = html.slice(from).search(cut);
     if (i > 0) at.push(from + i);
   }
+  if (at.length !== CUTS.length + 1) throw new Error("pack-pages: the page has changed shape, see CUTS");
   return at.map((a, i) => html.slice(a, at[i + 1]));
 }
 

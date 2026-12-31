@@ -1,17 +1,17 @@
 # tempeau (seatemp.eu)
 
-Site Astro : température de la mer pour ~3 500 villes côtières d'Europe, en fr/en/de/it.
+Site Astro : température de la mer pour ~3 500 villes côtières et ~1 300 plages d'Europe, en 19 langues (guides en fr/en/de/it seulement).
 Déployé sur Cloudflare Pages par `.github/workflows/build.yml` (toutes les heures et à chaque push sur `main`).
 Un push sur `main` met donc le site en production : ne pousser que sur demande.
 
 Avant d'écrire du texte, de toucher au SEO ou à une page, charger les skills du projet :
 `ecriture-humaine`, `seo-tempeau`, `ux-tempeau` (dans `.claude/skills/`).
 
-## Plafond de fichiers Cloudflare : pages de villes en paquets
+## Plafond de fichiers Cloudflare : toutes les pages en paquets
 
-Fait le 30 décembre 2026, sans offre payante (consigne du propriétaire : **ne rien payer chez Cloudflare**).
-Fonctionnement : README, « Pages de villes en paquets ». 6 429 fichiers au lieu de 19 575, construction en 1 min 40 au lieu de 6 min
-(mesurée en local).
+Sans offre payante (consigne du propriétaire : **ne rien payer chez Cloudflare**). Fonctionnement : README, « Pages en paquets ».
+~117 000 pages dans ~5 100 fichiers. L'autre limite gratuite est de 100 000 pages servies par jour, robots compris : à surveiller
+dans le tableau de bord Cloudflare (Workers & Pages) maintenant que le site a 6 fois plus de pages.
 
 Ce qui a été essayé et écarté : le rendu à la demande dans un Worker. Mesuré sur un Worker de test : 6 à 8 ms de calcul en
 médiane mais une page sur cinq au-dessus des 10 ms de l'offre gratuite, et jusqu'à 996 ms de démarrage pour 1 s permise.
@@ -34,5 +34,7 @@ Avant de toucher à ce mécanisme : publier sur une préversion (`wrangler pages
 - **Search Console** : revoir vers le 6 janvier 2027 la position de Ramatuelle, l'indexation du bulletin et des
   pages « mois × région ».
 - **Étang de Berre** (Rognac, Istres, Saint-Chamas) : décision du propriétaire, non prise, sur leur retrait.
-- **Nouvelles langues, pages par plage, mois × ville** : le quota de fichiers ne bloque plus. Il faut une étude de volumes de
-  recherche (DataForSEO et SE Ranking non connectés), et ~10 500 pages attendent encore d'être indexées par Google.
+- **Nouvelles langues et plages** (31 décembre 2026) : textes des 15 nouvelles langues écrits par Claude, pas relus par des natifs.
+  Vers le 1er février 2027, regarder dans Search Console l'indexation par langue (un sitemap par langue) avant d'en ajouter.
+  Écartées pour l'instant : sl, lt, lv, et, is, sq, mt, tr, uk. Les plages qui partagent le pixel satellite d'une ville n'ont pas de page.
+- **Mois × ville** : pas fait. Attendre l'indexation de ce qui existe et une étude de volumes de recherche.

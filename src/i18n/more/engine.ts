@@ -315,7 +315,7 @@ export function build(code: MoreLang) {
   const gapText = (v: number, n: (v: number) => string) => x(v < 0 ? 'below' : 'above', { d: `${n(Math.abs(v))}°` });
   const bulletin: BulletinText = {
     name: x('b.name'), indexTitle: x('b.title'), indexDescription: x('b.desc'), indexH1: x('b.name'), indexLead: x('b.lead'),
-    title: (d) => `${x('b.title')}, ${d}`, description: (d, avg) => D155(`${d}: ${x('b.avg', { v: `${avg}°` })} ${x('b.desc')}`, `${d}: ${x('b.avg', { v: `${avg}°` })}`), stamp: (p, m) => `${x('b.published')}: ${p}. ${x('b.measured')}: ${m}.`,
+    title: (d) => `${x('b.title')}, ${d}`, description: (d, avg) => D155(`${d}: ${x('b.avg', { v: `${avg}°` })} ${x('b.desc')}`, `${d}: ${x('b.avg', { v: `${avg}°` })}`), stamp: (p, m) => `${x('b.published')}: ${p}. ${x('b.measured')}: ${m}.`.replace(/\.\./g, '.'),
     lead: (avg, n, d7, an, nf) => `${x('b.avg', { v: `${avg}°` })} (${n})${d7 == null ? '' : ` ${Math.abs(d7) < 0.2 ? x('flat') : trend(d7, 'b')}`}${an == null ? '' : ` ${cap(Math.abs(an) < 0.2 ? x('atNormal') : gapText(an, nf))}.`}`,
     warmest: x('warmest'), inEurope: cap(x('europe')), coldest: x('coldest'), moved: x('b.moved'), up: x('b.up'), down: x('b.down'), calm: (th) => x('b.calm', { d: `${th}°` }), normal: x('b.vsNormal'),
     cols: { sea, avg: avgWord, d7: x('b.days7'), anom: x('b.gap') }, biggestGap: (name, v, n) => `${name}: ${gapText(v, n)}.`, swim: x('b.swim'), noSuit: x('b.noSuit'), suit: x('b.suit'), none20: x('b.none20'),
