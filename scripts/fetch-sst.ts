@@ -16,6 +16,7 @@ const REFETCH_DAYS = 3; // the last days are sometimes reprocessed
 const ZONE = 40; // pixels per zone side (2°) when a pixel needs its whole daily window
 const ZONE_UPDATE = 160; // 8° when only the last days are needed
 const PAUSE_MS = 400;
+const MAX_MS = process.env.CI ? 20 * 60_000 : Infinity; // on slow days the hourly run keeps what it got and goes on
 const OUT = 'data/sst.json';
 
 type CellSst = { daily: [string, number][]; months: Record<string, [number, number, number]> };
@@ -51,12 +52,14 @@ async function main() {
   }
   console.log(`${cells.length} pixels (${missing.length} new) in ${zones.size} zones, up to ${latest}`);
   const fresh = new Map(cells.map((c) => [c.k, new Map<string, number>()]));
+  const started = Date.now();
   let n = 0, failed = 0;
   for (const list of zones.values()) {
     // A zone with a new pixel gets the whole daily window; otherwise only the days after its oldest last value.
     const last = list.map((c) => known(c.k)).sort()[0];
     const from = last ? addDays(last, -REFETCH_DAYS) : addDays(latest, -(KEEP_DAILY - 1));
     if (last && last >= latest) continue;
+    if (Date.now() - started > MAX_MS) { failed++; continue; }
     const is = list.map((c) => c.i), js = list.map((c) => c.j);
     let b;
     try {
