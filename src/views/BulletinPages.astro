@@ -1,5 +1,6 @@
 ---
-// The weekly bulletin: the list of weeks (/fr/bulletin/) and one page per week (/fr/bulletin/2026-12-30/).
+// /fr/bulletin/ is the bulletin of the day, recomputed at every build, followed by the list of the weekly ones.
+// Each week also has its own page (/fr/bulletin/2026-12-30/).
 // A week's page is built from its frozen file (data/bulletins/), so it reads the same next month as on the day it came out.
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
@@ -9,19 +10,23 @@ import PhotoCredit from '../components/PhotoCredit.astro';
 import { breadcrumbLd } from '../lib/seo';
 import { homeUrl, spotIn, spotUrl, regions, regionUrl, countries, seaName, seaUrl, photoOf, photoSrc, CLIMATE_PERIOD, OWN_COUNTRY } from '../lib/data';
 import { bulletins, bulletinUrl, bulletinsUrl, feedUrl, type Bulletin } from '../lib/bulletin';
-import { BULLETIN_TEXT } from '../i18n/bulletin';
+import { dailyBulletin } from '../lib/bulletin-stats';
+import { BULLETIN_TEXT, DAILY_TEXT } from '../i18n/bulletin';
 import { T, LANG_META, type Lang } from '../i18n';
 
 interface Props { lang: Lang; bulletin?: Bulletin; alts: Partial<Record<Lang, string>> }
-const { lang, bulletin: b, alts } = Astro.props;
+const { lang, bulletin: week, alts } = Astro.props;
+const b = week ?? dailyBulletin(), daily = !week, dx = DAILY_TEXT[lang];
 const t = T(lang), x = BULLETIN_TEXT[lang], intl = LANG_META[lang].intl;
 const n1 = (v: number) => t.num(v, 1);
 const signed = (v: number | null) => (v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${n1(Math.abs(v))}°`);
 const utc = (d: string) => new Date(`${d}T12:00:00Z`);
 const long = (d: string) => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(utc(d));
 const short = (d: string) => new Intl.DateTimeFormat(intl, { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(utc(d));
-const crumbs = [{ name: t.ui.home, url: homeUrl(lang) }, { name: x.name, url: bulletinsUrl(lang) }];
-if (b) crumbs.push({ name: long(b.date), url: bulletinUrl(lang, b.date) });
+const crumbs = [{ name: t.ui.home, url: homeUrl(lang) }, { name: dx.name, url: bulletinsUrl(lang) }];
+if (week) crumbs.push({ name: long(week.date), url: bulletinUrl(lang, week.date) });
+const url = week ? bulletinUrl(lang, week.date) : bulletinsUrl(lang);
+const title = daily ? dx.title : x.title(long(b!.date));
 
 const MOVE = 0.7; // a region's 7-day change worth a line
 const place = (p: { id: string; v: number }) => { const s = spotIn(lang, p.id); return { name: s.name, sub: s.country, region: s.region, url: spotUrl(s), v: p.v }; };
@@ -47,20 +52,20 @@ const view = b && (() => {
 })();
 const lead = b && x.lead(n1(b.europe.avg), b.europe.n.toLocaleString(intl), b.europe.d7, b.europe.anom, n1);
 const article = b && {
-  '@context': 'https://schema.org', '@type': 'Article', headline: x.title(long(b.date)), description: x.description(long(b.date), n1(b.europe.avg)),
-  datePublished: b.date, dateModified: b.date, inLanguage: intl, mainEntityOfPage: new URL(bulletinUrl(lang, b.date), Astro.site).href,
+  '@context': 'https://schema.org', '@type': 'Article', headline: title, description: x.description(long(b.date), n1(b.europe.avg)),
+  datePublished: b.date, dateModified: b.date, inLanguage: intl, mainEntityOfPage: new URL(url, Astro.site).href,
   author: { '@type': 'Organization', name: 'SeaTemp', url: new URL('/', Astro.site).href }, publisher: { '@type': 'Organization', name: 'SeaTemp' },
   ...(view!.photo ? { image: view!.photo.src } : {}),
 };
 ---
 {b && view ? (
-  <Base lang={lang} alts={alts} image={view.photo} title={x.title(long(b.date))} description={x.description(long(b.date), n1(b.europe.avg))} jsonLd={[breadcrumbLd(crumbs, Astro.site!), article!]}>
+  <Base lang={lang} alts={alts} image={view.photo} title={title} description={x.description(long(b.date), n1(b.europe.avg))} jsonLd={[breadcrumbLd(crumbs, Astro.site!), article!]}>
     <link slot="head" rel="alternate" type="application/rss+xml" title={x.feedTitle} href={feedUrl(lang)} />
     <Breadcrumbs items={crumbs} lang={lang} />
     <article class="bulletin">
       <header class="article-head">
-        <a class="kicker" href={bulletinsUrl(lang)}>{x.name}</a>
-        <h1>{x.title(short(b.date))}</h1>
+        {daily ? <p class="kicker">{long(b.date)}</p> : <a class="kicker" href={`${bulletinsUrl(lang)}#weeks`}>{x.name}</a>}
+        <h1>{daily ? dx.name : x.title(short(b.date))}</h1>
         <p class="standfirst">{lead}</p>
         <p class="article-meta"><span>{x.stamp(long(b.date), short(b.measured), short(b.before))}</span></p>
       </header>
@@ -124,7 +129,7 @@ const article = b && {
       </section>
 
       <section class="section">
-        <div class="section-head"><h2>{x.swim}</h2>{view.noSuit.length === 0 && <p>{x.none20}</p>}</div>
+        <div class="section-head"><h2>{daily ? dx.swim : x.swim}</h2>{!daily && view.noSuit.length === 0 && <p>{x.none20}</p>}</div>
         <div class="cols">
           {[{ title: x.noSuit, list: view.noSuit }, { title: x.suit, list: view.suit }].filter((g) => g.list.length).map((g) => (
             <div>
@@ -137,11 +142,18 @@ const article = b && {
 
       </div>
       <p class="muted bulletin-source">{x.source(CLIMATE_PERIOD)}</p>
+      {daily ? (
+        <section class="section" id="weeks">
+          <div class="section-head"><h2>{x.indexH1}</h2></div>
+          <ul class="post-list">{bulletins.map((o) => <li><a href={bulletinUrl(lang, o.date)}><span class="post-text"><strong>{x.item(long(o.date))}</strong><span>{x.itemSub(n1(o.europe.avg), signed(o.europe.d7))}</span></span><span class="post-fig">{n1(o.europe.avg)}°</span></a></li>)}</ul>
+        </section>
+      ) : (
       <nav class="bulletin-nav" aria-label={x.all}>
         {view.older && <a href={bulletinUrl(lang, view.older.date)}>← {x.previous}</a>}
-        <a href={bulletinsUrl(lang)}>{x.all}</a>
+        <a href={`${bulletinsUrl(lang)}#weeks`}>{x.all}</a>
         {view.newer && <a href={bulletinUrl(lang, view.newer.date)}>{x.next} →</a>}
       </nav>
+      )}
     </article>
     <AdSlot id="bulletin-bottom" lang={lang} />
   </Base>

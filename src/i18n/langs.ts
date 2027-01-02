@@ -16,4 +16,7 @@ export const LANG_META: Record<Lang, { name: string; html: string; og: string; i
   da: meta('Dansk', 'da-DK'), no: meta('Norsk', 'nb-NO'), fi: meta('Suomi', 'fi-FI'),
 };
 
+/** Order of the language lists people see: English, then by number of native speakers in Europe (roughly). */
+export const MENU_LANGS: readonly Lang[] = ['en', 'de', 'fr', 'it', 'es', 'pl', 'nl', 'ro', 'el', 'pt', 'hu', 'cs', 'sv', 'bg', 'da', 'fi', 'sk', 'no', 'hr'];
+
 export const isLang = (s: string | undefined): s is Lang => !!s && (LANGS as readonly string[]).includes(s);

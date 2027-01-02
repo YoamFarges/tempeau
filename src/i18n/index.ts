@@ -17,5 +17,5 @@ const PROSE: Record<Lang, Prose> = { fr: proseFr, en: proseEn, de: proseDe, it: 
 
 export const T = (lang: Lang): Dict => DICTS[lang];
 export const proseOf = (lang: Lang): Prose => PROSE[lang];
-export { LANGS, LANG_META, DEFAULT_LANG, isLang, hasGuides, type Lang } from './langs';
+export { LANGS, MENU_LANGS, LANG_META, DEFAULT_LANG, isLang, hasGuides, type Lang } from './langs';
 export type { Dict };

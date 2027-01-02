@@ -4,8 +4,9 @@
 // The language switcher is a <details> (works without JS) linking to the same page in each language.
 import { navData, monthUrl, sectionUrl, homeUrl, spotIn, spotUrl, spotsOf, knownSpots, OWN_COUNTRY, CURRENT_MONTH } from '../lib/data';
 import { SEGMENTS } from '../i18n/places';
-import { BULLETIN_TEXT } from '../i18n/bulletin';
-import { T, LANGS, LANG_META, hasGuides, type Lang } from '../i18n';
+import { BULLETIN_TEXT, DAILY_TEXT } from '../i18n/bulletin';
+import { bulletins, bulletinUrl } from '../lib/bulletin';
+import { T, MENU_LANGS, LANG_META, hasGuides, type Lang } from '../i18n';
 import TempPill from './TempPill.astro';
 
 interface Props { lang: Lang; alts: Partial<Record<Lang, string>> }
@@ -24,6 +25,38 @@ const isSea = !isMonth && rest.startsWith(`/${seg.seas}/`);
 const isGuide = rest.startsWith(`/${seg.guides}/`);
 const isBulletin = rest.startsWith(`/${seg.bulletin}/`);
 const fixed = [seg.legal, seg.privacy, seg.credits].map((s) => `/${s}/`);
+// Months and the bulletin share one entry: both say how the water changes over time.
+const CALENDAR: Record<Lang, string> = {
+  fr: 'Calendrier', en: 'Calendar', de: 'Kalender', it: 'Calendario', es: 'Calendario', pt: 'Calendário', nl: 'Kalender', pl: 'Kalendarz',
+  cs: 'Kalendář', sk: 'Kalendár', hu: 'Naptár', ro: 'Calendar', hr: 'Kalendar', bg: 'Календар', el: 'Ημερολόγιο', sv: 'Kalender',
+  da: 'Kalender', no: 'Kalender', fi: 'Kalenteri',
+};
+const BY_MONTH: Record<Lang, string> = {
+  fr: 'Où se baigner mois par mois',
+  en: 'Where to swim, month by month',
+  de: 'Wo baden, Monat für Monat',
+  it: 'Dove fare il bagno, mese per mese',
+  es: 'Dónde bañarse mes a mes',
+  pt: 'Onde nadar, mês a mês',
+  nl: 'Waar zwemmen, maand voor maand',
+  pl: 'Gdzie się kąpać miesiąc po miesiącu',
+  cs: 'Kde se koupat měsíc po měsíci',
+  sk: 'Kde sa kúpať mesiac po mesiaci',
+  hu: 'Hol fürödjünk hónapról hónapra',
+  ro: 'Unde să te scalzi, lună de lună',
+  hr: 'Gdje se kupati, mjesec po mjesec',
+  bg: 'Къде да се къпем месец по месец',
+  el: 'Πού να κολυμπήσετε, μήνα με τον μήνα',
+  sv: 'Var man kan bada, månad för månad',
+  da: 'Hvor man kan bade, måned for måned',
+  no: 'Hvor du kan bade, måned for måned',
+  fi: 'Missä uida, kuukausi kerrallaan',
+};
+// The bulletins under the months: the one of the day, then the latest weekly one.
+const reports = [
+  { url: sectionUrl(lang, 'bulletin'), name: DAILY_TEXT[lang].name },
+  ...(bulletins[0] ? [{ url: bulletinUrl(lang, bulletins[0].date), name: BULLETIN_TEXT[lang].indexH1 }] : []),
+];
 const isCountry = !isMonth && !isSea && !isGuide && !isBulletin && rest !== '/' && !fixed.includes(rest);
 
 // Shown in the search while the field is empty: places people look up most (French ids, the same in every language).
@@ -55,10 +88,11 @@ const strings = { ...t.ui.search, none: t.ui.search.none('%s'), far: t.ui.search
         </div>
       </div>
       <div class="nav-item">
-        <a href={sectionUrl(lang, 'months')} aria-current={isMonth ? 'true' : undefined}>{t.ui.months}</a>
-        <div class="nav-panel">
+        <a href={sectionUrl(lang, 'months')} aria-current={isMonth || isBulletin ? 'true' : undefined}>{CALENDAR[lang]}</a>
+        <div class="nav-panel nav-panel-cal">
+          <a class="cal-head" href={sectionUrl(lang, 'months')}>{BY_MONTH[lang]}<span aria-hidden="true">→</span></a>
           <ul class="nav-months">{t.months.map((m, i) => <li><a href={monthUrl(i, lang)} class:list={{ now: i === CURRENT_MONTH }}>{m}</a></li>)}</ul>
-          <a class="nav-panel-all" href={sectionUrl(lang, 'months')}>{t.ui.allMonths}</a>
+          {reports.map((r) => <a class="cal-row" href={r.url}>{r.name}</a>)}
         </div>
       </div>
       <div class="nav-item">
@@ -69,7 +103,6 @@ const strings = { ...t.ui.search, none: t.ui.search.none('%s'), far: t.ui.search
         </div>
       </div>
       {hasGuides(lang) && <div class="nav-item"><a href={sectionUrl(lang, 'guides')} aria-current={isGuide ? 'true' : undefined}>{t.ui.guides}</a></div>}
-      <div class="nav-item"><a href={sectionUrl(lang, 'bulletin')} aria-current={isBulletin ? 'true' : undefined}>{BULLETIN_TEXT[lang].name}</a></div>
     </nav>
     <div class="header-actions">
       <a href="#pied" class="search-btn" data-open-search>
@@ -85,8 +118,8 @@ const strings = { ...t.ui.search, none: t.ui.search.none('%s'), far: t.ui.search
           <span class="lang-code">{lang.toUpperCase()}</span>
         </summary>
         <ul class="lang-list">
-          {LANGS.map((l) => (
-            <li><a href={alts[l] ?? homeUrl(l)} hreflang={LANG_META[l].html} lang={LANG_META[l].html} data-lang={l} aria-current={l === lang ? 'true' : undefined}>{LANG_META[l].name}</a></li>
+          {MENU_LANGS.map((l) => (
+            <li><a href={alts[l] ?? homeUrl(l)} hreflang={LANG_META[l].html} lang={LANG_META[l].html} data-lang={l} aria-current={l === lang ? 'true' : undefined}><span class="lang-tag" aria-hidden="true">{l.toUpperCase()}</span>{LANG_META[l].name}</a></li>
           ))}
         </ul>
       </details>
@@ -128,19 +161,16 @@ const strings = { ...t.ui.search, none: t.ui.search.none('%s'), far: t.ui.search
   <ul class="menu-list two">
     {otherCountries.map((c) => <li><a href={c.url}><span>{c.name}</span><TempPill t={c.avg} lang={lang} /></a></li>)}
   </ul>
-  <p class="menu-title"><a href={sectionUrl(lang, 'months')}>{t.ui.months}</a></p>
-  <ul class="nav-months">
-    {t.months.map((m, i) => <li><a href={monthUrl(i, lang)} class:list={{ now: i === CURRENT_MONTH }}>{m}</a></li>)}
-  </ul>
+  <p class="menu-title">{CALENDAR[lang]}</p>
+  <a class="cal-head" href={sectionUrl(lang, 'months')}>{BY_MONTH[lang]}<span aria-hidden="true">→</span></a>
+  <ul class="nav-months">{t.months.map((m, i) => <li><a href={monthUrl(i, lang)} class:list={{ now: i === CURRENT_MONTH }}>{m}</a></li>)}</ul>
+  {reports.map((r) => <a class="cal-row" href={r.url}>{r.name}</a>)}
   <p class="menu-title"><a href={sectionUrl(lang, 'seas')}>{t.ui.seas}</a></p>
   <ul class="menu-list">
     {seas.map((x) => <li><a href={x.url}><span>{x.name}</span><TempPill t={x.avg} decimals lang={lang} /></a></li>)}
   </ul>
-  <p class="menu-title">{t.ui.further}</p>
-  <ul class="menu-list">
-    <li><a href={sectionUrl(lang, 'bulletin')}><span>{BULLETIN_TEXT[lang].indexH1}</span></a></li>
-    {hasGuides(lang) && <li><a href={sectionUrl(lang, 'guides')}><span>{t.ui.guidesLink}</span></a></li>}
-  </ul>
+  {hasGuides(lang) && <p class="menu-title">{t.ui.further}</p>}
+  {hasGuides(lang) && <ul class="menu-list"><li><a href={sectionUrl(lang, 'guides')}><span>{t.ui.guidesLink}</span></a></li></ul>}
 </dialog>
 
 <script>

@@ -103,6 +103,9 @@ const BY_COUNTRY: Record<string, (name: string) => string> = {
 const inRegion = (name: string, countryKey?: string) =>
   IN_PLACE[name] ?? IN_REGION[name] ?? (countryKey && BY_COUNTRY[countryKey]?.(name)) ?? `en ${name}`;
 
+// People type "température mer Méditerranée": the titles say "mer" for every sea, the sections below also say "eau".
+const seaOf = (f: SeaForms) => (f.of.includes('mer ') ? f.of : f.short === 'Méditerranée' ? 'de la mer Méditerranée' : `de la mer ${f.in}`);
+
 export const fr = {
   lang: 'fr' as Lang,
   months: MONTHS,
@@ -274,8 +277,8 @@ export const fr = {
   },
 
   // ---- pages ----
-  seaTitle: (f: SeaForms) => `Température de l'eau ${f.of}`,
-  waterIn: (where: string) => `Température de l'eau ${where}`,
+  seaTitle: (f: SeaForms) => `Température ${seaOf(f)}`,
+  waterIn: (where: string) => `Température de l'eau de mer ${where}`,
   home: {
     title: "Température de l'eau de mer aujourd'hui, France et Europe",
     description: (n: number) => `Température de la mer aujourd'hui dans ${int(n)} plages d'Europe, de la Bretagne à la Grèce : carte, classement du jour et écart à la normale.`,
@@ -301,7 +304,7 @@ export const fr = {
       `Température de l'eau de mer ${at}`,
       `Température de la mer ${at}`,
     ),
-    h1: (at: string) => `Température de l'eau ${at}`,
+    h1: (at: string) => `Température de l'eau de mer ${at}`,
     degrees: (v: string) => `${v} degrés`,
     measured: (day: string) => `Mesure satellite du ${day}`,
     noReading: 'Pas de mesure récente',
@@ -374,16 +377,16 @@ export const fr = {
     wholeCountry: 'Toute la France',
   },
   sea: {
-    title: (f: SeaForms) => T60(`Température de l'eau ${f.of} aujourd'hui et par mois`, `Température de l'eau ${f.of} aujourd'hui`, `Température de l'eau ${f.of}`),
+    title: (f: SeaForms) => T60(`Température ${seaOf(f)} aujourd'hui et par mois`, `Température ${seaOf(f)} aujourd'hui`, `Température ${seaOf(f)}`),
     description: (f: SeaForms, avg: string | null, range: [string, string] | null, n: number) =>
       D155(
-        `Température de l'eau ${f.of} aujourd'hui${avg ? ` : ${avg}°C en moyenne` : ''}${range ? `, de ${range[0]}°C à ${range[1]}°C` : ''}. Carte de ${int(n)} plages, classement par pays et normales par mois.`,
-        `Température de l'eau ${f.of} aujourd'hui${avg ? ` : ${avg}°C en moyenne` : ''}${range ? `, de ${range[0]}°C à ${range[1]}°C` : ''}. Carte de ${int(n)} plages et classement par pays.`,
-        `Température de l'eau ${f.of} aujourd'hui${avg ? ` : ${avg}°C en moyenne` : ''}. Carte de ${int(n)} plages et classement par pays.`,
+        `Température ${seaOf(f)} aujourd'hui${avg ? ` : ${avg}°C en moyenne` : ''}${range ? `, de ${range[0]}°C à ${range[1]}°C` : ''}. Température de l'eau sur ${int(n)} plages, classement par pays et normales par mois.`,
+        `Température ${seaOf(f)} aujourd'hui${avg ? ` : ${avg}°C en moyenne` : ''}${range ? `, de ${range[0]}°C à ${range[1]}°C` : ''}. Température de l'eau sur ${int(n)} plages et classement par pays.`,
+        `Température ${seaOf(f)} aujourd'hui${avg ? ` : ${avg}°C en moyenne` : ''}. Température de l'eau sur ${int(n)} plages et classement par pays.`,
       ),
     avgOver: (n: number) => `Moyenne aujourd'hui sur ${int(n)} lieux`,
     topByCountry: 'Le plus chaud, pays par pays',
-    today: (short: string) => `${short} : la situation du jour`,
+    today: (short: string) => `${short} : la température de l'eau${/^Mer /.test(short) ? '' : ' de mer'} aujourd'hui`,
     normalOfMonth: (m: string, avg: string, min: string, max: string) => `Normale de ${m} : ${avg}°, de ${min}° à ${max}° selon l'endroit.`,
     monthLink: (f: SeaForms, m: string) => `La température de l'eau ${f.of} en ${m} →`,
     whereToday: (f: SeaForms) => `Où se baigner ${f.in} aujourd'hui`,
@@ -455,13 +458,13 @@ export const fr = {
     byRegion: (country: string, m: string) => `${country} en ${m}, région par région`,
     byDept: (M: string) => `${M}, département par département`,
     todayIn: (where: string) => `La température de l'eau ${where} aujourd'hui`,
-    seaTitle: (f: SeaForms, m: string) => T60(`Température de l'eau ${f.of} en ${m} : où se baigner`, `Température de l'eau ${f.of} en ${m}`),
+    seaTitle: (f: SeaForms, m: string) => T60(`Température ${seaOf(f)} en ${m} : où se baigner`, `Température ${seaOf(f)} en ${m}`),
     seaDescription: (f: SeaForms, m: string, g: { avg: string; min: string; max: string } | null, period: string) =>
       D155(
-        `Température de l'eau ${f.of} en ${m}${g ? ` : ${g.avg}°C en moyenne, de ${g.min}°C à ${g.max}°C selon l'endroit` : ''}. Pays par pays et ville par ville (relevés ${period}).`,
-        `Température de l'eau ${f.of} en ${m}${g ? ` : ${g.avg}°C en moyenne, de ${g.min}°C à ${g.max}°C` : ''}. Ville par ville (relevés ${period}).`,
+        `Température ${seaOf(f)} en ${m}${g ? ` : ${g.avg}°C en moyenne, de ${g.min}°C à ${g.max}°C selon l'endroit` : ''}. Pays par pays et ville par ville (relevés ${period}).`,
+        `Température ${seaOf(f)} en ${m}${g ? ` : ${g.avg}°C en moyenne, de ${g.min}°C à ${g.max}°C` : ''}. Ville par ville (relevés ${period}).`,
       ),
-    seaH1: (f: SeaForms, m: string) => `Température de l'eau ${f.of} en ${m}`,
+    seaH1: (f: SeaForms, m: string) => `Température ${seaOf(f)} en ${m}`,
     seaSubject: (f: SeaForms) => `de l'eau ${f.of}`,
     seaByCountry: (f: SeaForms, m: string) => `${f.short} en ${m}, pays par pays`,
     frenchCoast: (m: string) => `Sur la côte française en ${m}`,

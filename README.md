@@ -73,6 +73,7 @@ Limite Cloudflare Pages gratuit : 20 000 fichiers (aujourd'hui ~5 100, voir « P
 - **IndexNow** (Bing, Yandex, Seznam, Naver ; pas Google) : `scripts/indexnow.ts`, lancé par le workflow une fois par jour
   et après un push de code. Clé publique dans `public/<clé>.txt`.
 - **Titres** : pas de chiffre du jour dans `<title>` (Google l'affiche avec des semaines de retard). Le chiffre reste dans la meta description.
+- **Bulletin du jour** : `/fr/bulletin/` est recalculé à chaque construction (`src/lib/bulletin-stats.ts`), adresse et titre fixes, sans archive par jour.
 - **Bulletin hebdomadaire** : `scripts/build-bulletin.ts` fige chaque jeudi les chiffres de la semaine dans `data/bulletins/<date>.json`
   (mesures satellite du jour, celles de 7 jours avant, écart à la normale). Les pages (`src/views/BulletinPages.astro`, textes dans
   `src/i18n/bulletin.ts`) sont construites à partir de ce fichier et ne changent plus ensuite. Flux RSS : `/<langue>/feed.xml`.

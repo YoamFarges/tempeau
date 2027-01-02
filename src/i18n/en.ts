@@ -17,6 +17,9 @@ const withThe = (name: string) => (THE.has(name) || /(Islands|Region|Community|C
 const inPlace = (name: string) => `in ${withThe(name)}`;
 const atPlace = (name: string) => (isBeachName(name) ? `at ${name}` : `in ${name}`);
 
+/** "Mediterranean Sea temperature", "Atlantic Ocean water temperature": the order people type it in. */
+const seaWater = (f: SeaForms) => (/ Sea$/.test(f.name) ? f.name : `${f.name} water`);
+
 export const en: Dict = {
   lang: 'en',
   months: MONTHS,
@@ -254,7 +257,7 @@ export const en: Dict = {
     wholeCountry: 'All of France',
   },
   sea: {
-    title: (f: SeaForms) => T60(`Sea temperature in ${f.of} today and by month`, `Sea temperature in ${f.of} today`, `Sea temperature in ${f.of}`),
+    title: (f: SeaForms) => T60(`${seaWater(f)} temperature today and by month`, `${seaWater(f)} temperature today`, `${seaWater(f)} temperature`),
     description: (f: SeaForms, avg: string | null, range: [string, string] | null, n: number) =>
       D155(`Sea temperature in ${f.of} today${avg ? `: ${avg}°C on average` : ''}${range ? `, from ${range[0]}°C to ${range[1]}°C` : ''}. Map of ${int(n)} beaches, country ranking and monthly normals.`, `Sea temperature in ${f.of} today${avg ? `: ${avg}°C on average` : ''}. Map of ${int(n)} beaches and country ranking.`),
     avgOver: (n: number) => `Average today over ${int(n)} places`,
@@ -318,7 +321,7 @@ export const en: Dict = {
     byRegion: (country: string, m: string) => `${country} in ${m}, region by region`,
     byDept: (M: string) => `${M}, département by département`,
     todayIn: (where: string) => `Sea temperature ${where} today`,
-    seaTitle: (f: SeaForms, m: string) => T60(`Sea temperature in ${f.of} in ${m}: where to swim`, `Sea temperature in ${f.of} in ${m}`),
+    seaTitle: (f: SeaForms, m: string) => T60(`${seaWater(f)} temperature in ${m}: where to swim`, `${seaWater(f)} temperature in ${m}`),
     seaDescription: (f: SeaForms, m: string, g: { avg: string; min: string; max: string } | null, period: string) =>
       D155(`Sea temperature in ${f.of} in ${m}${g ? `: ${g.avg}°C on average, from ${g.min}°C to ${g.max}°C depending on the spot` : ''}. Country by country and town by town (readings ${period}).`, `Sea temperature in ${f.of} in ${m}${g ? `: ${g.avg}°C on average, from ${g.min}°C to ${g.max}°C` : ''}. Town by town (readings ${period}).`),
     seaH1: (f: SeaForms, m: string) => `Sea temperature in ${f.of} in ${m}`,

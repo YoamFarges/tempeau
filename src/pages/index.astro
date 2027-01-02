@@ -2,7 +2,7 @@
 // "/" — on Cloudflare, functions/[[path]].ts answers first and redirects to /fr/, /en/, /de/… from the cookie or the
 // browser's Accept-Language. This page is the fallback (local preview, or if the function is down): the same choice in
 // the browser, and plain links for crawlers and visitors without JavaScript.
-import { LANGS, LANG_META, DEFAULT_LANG } from '../i18n';
+import { LANGS, MENU_LANGS, LANG_META, DEFAULT_LANG } from '../i18n';
 const site = Astro.site!;
 ---
 <!doctype html>
@@ -32,7 +32,7 @@ const site = Astro.site!;
   <body>
     <main>
       <p>seatemp.</p>
-      <ul>{LANGS.map((l) => <li><a href={`/${l}/`} hreflang={LANG_META[l].html} lang={LANG_META[l].html}>{LANG_META[l].name}</a></li>)}</ul>
+      <ul>{MENU_LANGS.map((l) => <li><a href={`/${l}/`} hreflang={LANG_META[l].html} lang={LANG_META[l].html}>{LANG_META[l].name}</a></li>)}</ul>
     </main>
   </body>
 </html>

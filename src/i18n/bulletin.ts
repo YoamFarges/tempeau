@@ -134,3 +134,26 @@ const it: BulletinText = {
 };
 
 export const BULLETIN_TEXT: Record<Lang, BulletinText> = { fr, en, de, it, ...Object.fromEntries(MORE_LANGS.map((l) => [l, more[l].bulletin])) as Record<MoreLang, BulletinText> };
+
+/** The daily page (/fr/bulletin/): its name, its <title> (always the same, no date) and the heading that differs from the weekly one. */
+export const DAILY_TEXT: Record<Lang, { name: string; title: string; swim: string }> = {
+  fr: { name: "Le bulletin du jour", title: "Le bulletin du jour : températures de la mer en Europe", swim: "Où nager aujourd'hui" },
+  en: { name: "Today's report", title: "Today's report: sea temperatures in Europe", swim: "Where to swim today" },
+  de: { name: "Der Tagesbericht", title: "Der Tagesbericht: Wassertemperaturen in Europa", swim: "Wo man heute schwimmen kann" },
+  it: { name: "Il bollettino del giorno", title: "Il bollettino del giorno: temperature del mare in Europa", swim: "Dove nuotare oggi" },
+  es: { name: "Boletín del día", title: "Boletín del día: temperatura del mar en Europa", swim: "Dónde nadar hoy" },
+  pt: { name: "Boletim do dia", title: "Boletim do dia: temperatura do mar na Europa", swim: "Onde nadar hoje" },
+  nl: { name: "Dagbericht", title: "Dagbericht: zeewatertemperatuur in Europa", swim: "Waar je vandaag kunt zwemmen" },
+  pl: { name: "Raport dnia", title: "Raport dnia: temperatura morza w Europie", swim: "Gdzie dziś popływać" },
+  cs: { name: "Denní zpráva", title: "Denní zpráva: teplota moře v Evropě", swim: "Kde si dnes zaplavat" },
+  sk: { name: "Denná správa", title: "Denná správa: teplota mora v Európe", swim: "Kde si dnes zaplávať" },
+  hu: { name: "Napi jelentés", title: "Napi jelentés: tengervíz-hőmérséklet Európában", swim: "Hol érdemes ma úszni" },
+  ro: { name: "Raportul zilei", title: "Raportul zilei: temperatura mării în Europa", swim: "Unde poți înota azi" },
+  hr: { name: "Dnevni izvještaj", title: "Dnevni izvještaj: temperatura mora u Europi", swim: "Gdje plivati danas" },
+  bg: { name: "Дневен бюлетин", title: "Дневен бюлетин: температура на морето в Европа", swim: "Къде да плуваме днес" },
+  el: { name: "Ημερήσιο δελτίο", title: "Ημερήσιο δελτίο: θερμοκρασία θάλασσας στην Ευρώπη", swim: "Πού να κολυμπήσετε σήμερα" },
+  sv: { name: "Dagsrapport", title: "Dagsrapport: havstemperaturer i Europa", swim: "Var man kan simma i dag" },
+  da: { name: "Dagsrapport", title: "Dagsrapport: havtemperaturer i Europa", swim: "Hvor man kan svømme i dag" },
+  no: { name: "Dagsrapport", title: "Dagsrapport: sjøtemperaturer i Europa", swim: "Hvor du kan svømme i dag" },
+  fi: { name: "Päiväraportti", title: "Päiväraportti: meriveden lämpötila Euroopassa", swim: "Missä uida tänään" },
+};

@@ -10,7 +10,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import { navData, photoSrc, type Photo, monthUrl, sectionUrl, CURRENT_MONTH } from '../lib/data';
 import { T, LANGS, LANG_META, hasGuides, type Lang } from '../i18n';
 import { ADS } from '../site';
-import { BULLETIN_TEXT } from '../i18n/bulletin';
+import { DAILY_TEXT } from '../i18n/bulletin';
 
 interface Props {
   lang: Lang;
@@ -91,7 +91,7 @@ const altLangs = LANGS.filter((l) => alts[l]);
           <div>
             <p class="footer-title">{t.ui.footer.site}</p>
             <ul>
-              <li><a href={sectionUrl(lang, 'bulletin')}>{BULLETIN_TEXT[lang].indexH1}</a></li>
+              <li><a href={sectionUrl(lang, 'bulletin')}>{DAILY_TEXT[lang].name}</a></li>
               {hasGuides(lang) && <li><a href={sectionUrl(lang, 'guides')}>{t.ui.guidesLink}</a></li>}
               <li><a href={sectionUrl(lang, 'legal')}>{t.ui.footer.legal}</a></li>
               <li><a href={sectionUrl(lang, 'privacy')}>{t.ui.footer.privacy}</a></li>

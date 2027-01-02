@@ -275,7 +275,7 @@ export const prose: Prose = {
     const avg = average(spots), n = averageNormal(spots);
     const date = ranked.length ? latestSst(ranked[0])?.date : undefined;
     if (avg != null && ranked.length) {
-      let p = `L'eau est à ${deg(avg)} en moyenne ${where} aujourd'hui, sur ${plural(ranked.length, 'point de mesure', 'points de mesure')}.`;
+      let p = `L'eau de mer est à ${deg(avg)} en moyenne ${where} aujourd'hui, sur ${plural(ranked.length, 'point de mesure', 'points de mesure')}.`;
       if (n != null && date) {
         const an = avg - n;
         p += Math.abs(an) < 0.5

@@ -1,6 +1,7 @@
 ---
-import { bulletins, bulletinUrl, bulletinsUrl } from '../lib/bulletin';
-import { BULLETIN_TEXT } from '../i18n/bulletin';
+import { bulletins, bulletinUrl, bulletinsUrl, type Bulletin } from '../lib/bulletin';
+import { dailyBulletin } from '../lib/bulletin-stats';
+import { BULLETIN_TEXT, DAILY_TEXT } from '../i18n/bulletin';
 import Base from '../layouts/Base.astro';
 import MapView from '../components/Map.astro';
 import Gauge from '../components/Gauge.astro';
@@ -43,8 +44,9 @@ const avgNow = average(spots), avgNormal = averageNormal(spots);
 const gap = avgNow != null && avgNormal != null ? avgNow - avgNormal : null;
 const guides = (await getCollection('guides')).filter((g) => g.id.startsWith(`${lang}/`)).slice(0, 3);
 const med = seaForms('mediterranee', lang).short;
-// The latest weekly bulletin, linked from the home page so that search engines find each new one at once.
-const week = bulletins[0], bx = BULLETIN_TEXT[lang];
+// The bulletin of the day and the latest weekly one, linked from the home page so that search engines find each new one at once.
+const day = dailyBulletin(), week = bulletins[0], bx = BULLETIN_TEXT[lang];
+const leadOf = (b: Bulletin) => bx.lead(t.num(b.europe.avg, 1), b.europe.n.toLocaleString(LANG_META[lang].intl), b.europe.d7, b.europe.anom, (v) => t.num(v, 1));
 const weekDate = week && new Intl.DateTimeFormat(LANG_META[lang].intl, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${week.date}T12:00:00Z`));
 
 const org = { '@type': 'Organization', name: 'SeaTemp', url: new URL('/', Astro.site).href, logo: new URL('/favicon.svg', Astro.site).href, areaServed: 'Europe' };
@@ -121,11 +123,12 @@ const photo = groupPhoto(spots);
   {week && (
     <section class="section">
       <div class="section-head row">
-        <h2>{bx.homeTitle}</h2>
-        <a href={bulletinsUrl(lang)}>{bx.all}</a>
+        <h2>{day ? DAILY_TEXT[lang].name : bx.homeTitle}</h2>
+        <a href={`${bulletinsUrl(lang)}#weeks`}>{bx.all}</a>
       </div>
       <ul class="guide-list">
-        <li><a href={bulletinUrl(lang, week.date)}><strong>{bx.item(weekDate)}</strong><span>{bx.lead(t.num(week.europe.avg, 1), week.europe.n.toLocaleString(LANG_META[lang].intl), week.europe.d7, week.europe.anom, (v) => t.num(v, 1))}</span></a></li>
+        {day && <li><a href={bulletinsUrl(lang)}><strong>{DAILY_TEXT[lang].name}</strong><span>{leadOf(day)}</span></a></li>}
+        <li><a href={bulletinUrl(lang, week.date)}><strong>{bx.item(weekDate)}</strong><span>{leadOf(week)}</span></a></li>
       </ul>
     </section>
   )}

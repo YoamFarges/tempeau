@@ -3,12 +3,11 @@
 // <lastmod> is the day the content of the page last changed, because Google only uses the field when it is always true:
 //  - towns and areas show today's water temperature: the day of the build;
 //  - month pages show 10-year normals and the last complete month: the first day of the current month;
-//  - guides: their own `updated` date; weekly bulletins: the day they came out (they never change afterwards).
+//  - guides: their own `updated` date; the bulletin of the day: the day of the build; weekly bulletins: the day they came out (they never change afterwards).
 // Legal pages are noindex and stay out.
 import { allPages, type Page } from './routes';
 import { homeUrl, BUILD_TIME } from './data';
 import { LANGS, type Lang } from '../i18n/langs';
-import { bulletins } from './bulletin';
 
 export const SITEMAP_KINDS = ['places', 'areas', 'months', 'guides'] as const;
 export type SitemapKind = (typeof SITEMAP_KINDS)[number];
@@ -25,7 +24,7 @@ function entry(p: Page): { kind: SitemapKind; lastmod: string } | null {
     case 'guide': return { kind: 'guides', lastmod: r.guide.data.updated.toISOString().slice(0, 10) };
     case 'guides': return { kind: 'guides', lastmod: thisMonth };
     case 'bulletin': return { kind: 'guides', lastmod: r.bulletin.date };
-    case 'bulletins': return { kind: 'guides', lastmod: bulletins[0]?.date ?? thisMonth };
+    case 'bulletins': return { kind: 'guides', lastmod: today };
     default: return null; // legal, privacy, credits
   }
 }
