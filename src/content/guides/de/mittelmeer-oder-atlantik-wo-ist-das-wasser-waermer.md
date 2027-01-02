@@ -1,7 +1,7 @@
 ---
 title: "Mittelmeer oder Atlantik: Wo ist das Wasser wärmer?"
 description: "Im August 26,1° in Nizza gegen 22,7° in Biarritz und 18,9° in Saint-Malo. Im Januar schrumpft der Abstand auf 2°. Die französischen Küsten im Monatsvergleich (Mittel 2016-2025)."
-updated: 2026-12-30
+updated: 2027-01-02
 key: med-atlantic
 ---
 
@@ -22,7 +22,7 @@ Die Zahlen sind Monatsmittel der Jahre 2016-2025, aus denselben Satellitenmessun
 
 ## Im Sommer liegen die Côte d'Azur und Korsika weit vorn
 
-Von Juli bis September hat das Wasser in [Nizza](/de/frankreich/provence-alpes-cote-d-azur/nizza/) (26,1° im August) und in [Ajaccio](/de/frankreich/korsika/ajaccio/) (26,0°) mehr als 25°. Das Mittelmeer ist ein fast geschlossenes Meer, ohne Gezeiten und ohne große Dünung, die das Wasser durchmischen: Die Oberfläche erwärmt sich schnell. In Nizza gewinnt sie zwischen Mai und Juni mehr als vier Grad.
+Im Juli und August hat das Wasser in [Nizza](/de/frankreich/provence-alpes-cote-d-azur/nizza/) (26,1° im August) und in [Ajaccio](/de/frankreich/korsika/ajaccio/) (26,0°) mehr als 25°. Das Mittelmeer ist ein fast geschlossenes Meer, ohne Gezeiten und ohne große Dünung, die das Wasser durchmischen: Die Oberfläche erwärmt sich schnell. In Nizza gewinnt sie zwischen Mai und Juni mehr als vier Grad.
 
 Am Atlantik erreicht [Biarritz](/de/frankreich/nouvelle-aquitaine/biarritz/) im August höchstens 22,7°, [Arcachon](/de/frankreich/nouvelle-aquitaine/arcachon/) 22,0° und [La Rochelle](/de/frankreich/nouvelle-aquitaine/la-rochelle/) 20,2°. Gezeiten und Dünung mischen dort das Oberflächenwasser mit dem kälteren Wasser darunter.
 

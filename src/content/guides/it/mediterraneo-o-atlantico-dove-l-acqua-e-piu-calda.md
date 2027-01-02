@@ -1,7 +1,7 @@
 ---
 title: "Mediterraneo o Atlantico: dove l'acqua è più calda?"
 description: "Ad agosto 26,1° a Nizza contro 22,7° a Biarritz e 18,9° a Saint-Malo. A gennaio lo scarto scende a 2°. Le coste francesi a confronto mese per mese (medie 2016-2025)."
-updated: 2026-12-30
+updated: 2027-01-02
 key: med-atlantic
 ---
 
@@ -22,7 +22,7 @@ I numeri sono le medie mensili 2016-2025, ricavate dalle stesse misure satellita
 
 ## D'estate, Costa Azzurra e Corsica molto avanti
 
-Da luglio a settembre l'acqua supera i 25° a [Nizza](/it/francia/provenza-alpi-costa-azzurra/nizza/) (26,1° ad agosto) e ad [Ajaccio](/it/francia/corsica/ajaccio/) (26,0°). Il Mediterraneo è un mare quasi chiuso, senza maree né grandi onde lunghe che rimescolino l'acqua: la superficie si scalda in fretta. A Nizza guadagna più di quattro gradi tra maggio e giugno.
+A luglio e ad agosto l'acqua supera i 25° a [Nizza](/it/francia/provenza-alpi-costa-azzurra/nizza/) (26,1° ad agosto) e ad [Ajaccio](/it/francia/corsica/ajaccio/) (26,0°). Il Mediterraneo è un mare quasi chiuso, senza maree né grandi onde lunghe che rimescolino l'acqua: la superficie si scalda in fretta. A Nizza guadagna più di quattro gradi tra maggio e giugno.
 
 Sull'Atlantico, [Biarritz](/it/francia/nuova-aquitania/biarritz/) non va oltre i 22,7° ad agosto, [Arcachon](/it/francia/nuova-aquitania/arcachon/) i 22,0° e [La Rochelle](/it/francia/nuova-aquitania/la-rochelle/) i 20,2°. Maree e onde mescolano l'acqua di superficie con quella sotto, più fredda.
 

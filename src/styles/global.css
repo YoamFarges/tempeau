@@ -418,7 +418,7 @@ table.data td small { margin-left: 6px; }
   .article-body table { font-size: .84rem; }
   .article-body th, .article-body td { padding: 11px 6px 11px 0; }
   .article-body th:last-child, .article-body td:last-child { padding-right: 0; }
-  .article-body thead th { font-size: .62rem; letter-spacing: .02em; hyphens: auto; overflow-wrap: anywhere; }
+  .article-body thead th { font-size: .7rem; letter-spacing: 0; text-transform: none; hyphens: auto; overflow-wrap: break-word; }
   .article-body td:first-child { white-space: normal; }
 }
 .article-more, .article-wide { max-width: 960px; margin-inline: auto; }

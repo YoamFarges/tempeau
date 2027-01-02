@@ -1,7 +1,7 @@
 ---
 title: "Méditerranée ou Atlantique : où l'eau est-elle la plus chaude ?"
 description: "En août, 26,1° à Nice contre 22,7° à Biarritz et 18,9° à Saint-Malo. En janvier, l'écart tombe à 2°. Les côtes françaises comparées mois par mois (moyennes 2016-2025)."
-updated: 2026-12-30
+updated: 2027-01-02
 key: med-atlantic
 ---
 
@@ -22,7 +22,7 @@ Les chiffres sont les moyennes mensuelles sur 2016-2025, tirées des mêmes rele
 
 ## En été, la Côte d'Azur et la Corse loin devant
 
-De juillet à septembre, l'eau dépasse 25° à [Nice](/fr/france/provence-alpes-cote-d-azur/nice/) (26,1° en août) et à [Ajaccio](/fr/france/corse/ajaccio/) (26,0°). La Méditerranée est une mer presque fermée, sans marée ni grande houle pour brasser l'eau : la surface chauffe vite. À Nice, elle gagne plus de quatre degrés entre mai et juin.
+En juillet et en août, l'eau dépasse 25° à [Nice](/fr/france/provence-alpes-cote-d-azur/nice/) (26,1° en août) et à [Ajaccio](/fr/france/corse/ajaccio/) (26,0°). La Méditerranée est une mer presque fermée, sans marée ni grande houle pour brasser l'eau : la surface chauffe vite. À Nice, elle gagne plus de quatre degrés entre mai et juin.
 
 Sur l'Atlantique, [Biarritz](/fr/france/nouvelle-aquitaine/biarritz/) plafonne à 22,7° en août, [Arcachon](/fr/france/nouvelle-aquitaine/arcachon/) à 22,0° et [La Rochelle](/fr/france/nouvelle-aquitaine/la-rochelle/) à 20,2°. Les marées et la houle y mélangent l'eau de surface avec celle du dessous, plus froide.
 

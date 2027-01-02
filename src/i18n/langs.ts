@@ -1,10 +1,10 @@
 // Languages of the site. Every page lives under /<lang>/; "/" sends visitors to their language (functions/_lib/home.ts).
-// The first four are written by hand (fr.ts, en.ts…, with guides); the others come from one text file each (more/es.ts…).
+// The first four are written by hand (fr.ts, en.ts…); the others come from one text file each (more/es.ts…).
 export const LANGS = ['fr', 'en', 'de', 'it', 'es', 'pt', 'nl', 'pl', 'cs', 'sk', 'hu', 'ro', 'hr', 'bg', 'el', 'sv', 'da', 'no', 'fi'] as const;
 export type Lang = (typeof LANGS)[number];
 export const DEFAULT_LANG: Lang = 'en'; // for visitors whose browser asks for none of them (and for crawlers)
-/** Languages with articles in src/content/guides/. The others show no link to the guides. */
-export const GUIDE_LANGS: readonly Lang[] = ['fr', 'en', 'de', 'it'];
+/** Languages with articles in src/content/guides/. A language left out shows no link to the guides. */
+export const GUIDE_LANGS: readonly Lang[] = LANGS;
 export const hasGuides = (l: Lang) => GUIDE_LANGS.includes(l);
 
 const meta = (name: string, intl: string, html = intl.slice(0, 2)) => ({ name, html, og: intl.replace('-', '_'), intl });

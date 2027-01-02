@@ -176,7 +176,7 @@ export function build(code: MoreLang) {
       seaByCountry: (s: SeaForms, m: string) => `${s.short}, ${m}: ${x('byCountry').toLocaleLowerCase(f.intl)}`, frenchCoast: (m: string) => `${x('frenchCoast')}, ${m}`, frenchCoastIntro: `${x('byDept')}.`, seaToday: (s: SeaForms) => Ttoday(of(s)),
       avgLabel: (m: string, period: string) => `${avgWord}, ${m} (${period})`, warmestIn: (m: string) => `${x('warmest')}, ${m}`, swim: (where: string, m: string) => x('swimWhere', { p: where, m, im: IM[M.indexOf(m)] }), todayDefault: today, inMonthCol: (m: string) => cap(m), warmestWaters: (m: string) => `${x('warmest')}, ${m}`,
     },
-    guides: { title: x('guides'), description: x('guides'), h1: x('guides') },
+    guides: { title: `${x('guides.h1')} | SeaTemp`, description: x('guides.desc'), h1: x('guides.h1') },
   };
 
   // ---- prose ----

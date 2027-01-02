@@ -27,7 +27,7 @@ Après modification des spots : `build-spots` → `crw-cells` → `build-beaches
 `/` renvoie vers la langue du navigateur (`functions/[[path]].ts`, Cloudflare Pages Function), ou vers celle choisie dans le sélecteur
 (cookie `tempeau_lang`). Les anciennes URL sans langue redirigent vers `/fr/` (`public/_redirects`).
 - Français, anglais, allemand, italien : textes dans `src/i18n/<langue>.ts` et `src/i18n/prose/<langue>.ts`, guides dans `src/content/guides/<langue>/`.
-- Les 15 autres : un seul fichier de texte par langue, `src/i18n/more/<langue>.ts`, assemblé par `engine.ts`. Pas de guides.
+- Les 15 autres : un seul fichier de texte par langue, `src/i18n/more/<langue>.ts`, assemblé par `engine.ts`. Guides dans `src/content/guides/<langue>/`, comme les quatre premières.
   Une clé manquante arrête la construction (l'espagnol sert de référence).
 - Ajouter une langue : son fichier dans `more/`, une ligne dans `more/defs.ts` et `langs.ts`, une colonne dans `scripts/region-names.ts`,
   puis `fetch-names` et `build-names`. Au plus 23 langues avec les règles actuelles de `_routes.json` (100 permises, 5 par langue).

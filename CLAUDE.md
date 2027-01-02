@@ -1,6 +1,6 @@
 # tempeau (seatemp.eu)
 
-Site Astro : température de la mer pour ~3 500 villes côtières et ~1 300 plages d'Europe, en 19 langues (guides en fr/en/de/it seulement).
+Site Astro : température de la mer pour ~3 500 villes côtières et ~1 300 plages d'Europe, en 19 langues (guides compris).
 Déployé sur Cloudflare Pages par `.github/workflows/build.yml` (toutes les heures et à chaque push sur `main`).
 Un push sur `main` met donc le site en production : ne pousser que sur demande.
 
@@ -34,7 +34,7 @@ Avant de toucher à ce mécanisme : publier sur une préversion (`wrangler pages
 - **Search Console** : revoir vers le 6 janvier 2027 la position de Ramatuelle, l'indexation du bulletin et des
   pages « mois × région ».
 - **Étang de Berre** (Rognac, Istres, Saint-Chamas) : décision du propriétaire, non prise, sur leur retrait.
-- **Nouvelles langues et plages** (31 décembre 2026) : textes des 15 nouvelles langues écrits par Claude, pas relus par des natifs.
+- **Nouvelles langues et plages** (31 décembre 2026) : textes et guides des 15 nouvelles langues écrits par Claude, pas relus par des natifs.
   Vers le 1er février 2027, regarder dans Search Console l'indexation par langue (un sitemap par langue) avant d'en ajouter.
   Écartées pour l'instant : sl, lt, lv, et, is, sq, mt, tr, uk. Les plages qui partagent le pixel satellite d'une ville n'ont pas de page.
 - **Mois × ville** : pas fait. Attendre l'indexation de ce qui existe et une étude de volumes de recherche.

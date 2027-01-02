@@ -1,7 +1,7 @@
 ---
 title: "Mediterranean or Atlantic: which sea is warmer?"
 description: "In August, 26.1° in Nice against 22.7° in Biarritz and 18.9° in Saint-Malo. In January the gap shrinks to 2°. The French coasts compared month by month (2016-2025 averages)."
-updated: 2026-12-30
+updated: 2027-01-02
 key: med-atlantic
 ---
 
@@ -22,7 +22,7 @@ The figures are monthly averages over 2016-2025, from the same satellite measure
 
 ## In summer, the Côte d'Azur and Corsica are far ahead
 
-From July to September the water is above 25° in [Nice](/en/france/provence-alpes-cote-d-azur/nice/) (26.1° in August) and in [Ajaccio](/en/france/corsica/ajaccio/) (26.0°). The Mediterranean is an almost closed sea, with no tide and little swell to stir the water, so the surface warms fast. In Nice it gains more than four degrees between May and June.
+In July and August the water is above 25° in [Nice](/en/france/provence-alpes-cote-d-azur/nice/) (26.1° in August) and in [Ajaccio](/en/france/corsica/ajaccio/) (26.0°). The Mediterranean is an almost closed sea, with no tide and little swell to stir the water, so the surface warms fast. In Nice it gains more than four degrees between May and June.
 
 On the Atlantic, [Biarritz](/en/france/nouvelle-aquitaine/biarritz/) tops out at 22.7° in August, [Arcachon](/en/france/nouvelle-aquitaine/arcachon/) at 22.0° and [La Rochelle](/en/france/nouvelle-aquitaine/la-rochelle/) at 20.2°. Tides and swell mix the surface water with the colder water underneath.
 
