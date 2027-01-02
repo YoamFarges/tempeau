@@ -6,6 +6,12 @@ import { homeRedirect } from './_lib/home';
 import { packOf, unpack } from './_lib/pack';
 
 type Ctx = { request: Request; env: { ASSETS: { fetch(url: URL | string): Promise<Response> } }; next(): Promise<Response> };
+
+/** Seconds until the next hourly update is online: cron/ starts it at minute 7, it is done around minute 17. */
+const UPDATED_AT = 20;
+const untilNextUpdate = (now = new Date()): number =>
+  Math.max(60, (UPDATED_AT * 60 - now.getUTCMinutes() * 60 - now.getUTCSeconds() + 3600) % 3600);
+
 const PAGE = /^\/[a-z]{2}\/[^.]+$/;
 
 export const onRequest = async ({ request, env, next }: Ctx): Promise<Response> => {
@@ -16,9 +22,11 @@ export const onRequest = async ({ request, env, next }: Ctx): Promise<Response> 
   const file = await env.ASSETS.fetch(new URL(packOf(path), url));
   const page = file.ok ? unpack(await file.arrayBuffer(), path) : null;
   if (!page) return next();
-  if (path !== url.pathname) return new Response(null, { status: 308, headers: { Location: path + url.search } });
-  // Same policy as the files of the site: browsers keep the page but ask each time whether it changed.
-  const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=0, must-revalidate', 'Content-Encoding': 'gzip' };
+  // Browsers ask each time whether the page changed. Cloudflare's cache, in front of this function, answers them until the
+  // next update (cache rule "Cache pages until the next hourly update"): those answers do not use up the daily quota.
+  const cache = { 'Cache-Control': 'public, max-age=0, must-revalidate', 'Cloudflare-CDN-Cache-Control': `public, max-age=${untilNextUpdate()}` };
+  if (path !== url.pathname) return new Response(null, { status: 308, headers: { ...cache, Location: path + url.search } });
+  const headers = { ...cache, 'Content-Type': 'text/html; charset=utf-8', 'Content-Encoding': 'gzip' };
   // `encodeBody: manual`: the bytes are already gzipped, Cloudflare must not compress them again.
   return new Response(page, { headers, encodeBody: 'manual' } as ResponseInit);
 };

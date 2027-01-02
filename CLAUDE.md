@@ -19,6 +19,8 @@ Ne pas y revenir sans offre payante.
 
 Repères vérifiés dans la doc Cloudflare ce jour-là : un Worker peut peser 64 Mo ; une page servie par « Workers Cache » compte
 quand même comme une requête ; `s-maxage` désactive `stale-while-revalidate` et `stale-if-error`.
+À ne pas confondre avec une règle de cache de la zone (Caching > Cache Rules) : elle répond avant la fonction. C'est ce qui est en place
+depuis le 2 janvier 2027, voir README, « Pages en paquets ».
 
 Avant de toucher à ce mécanisme : publier sur une préversion (`wrangler pages deploy dist/client --project-name=tempeau
 --branch=<nom>`), jamais directement sur `main`.

@@ -42,6 +42,9 @@ Cloudflare Pages gratuit s'arrête à 20 000 fichiers. Les ~117 000 pages ne son
 - Accueils, pages 404 et fichiers de données restent des fichiers. Total : ~5 100.
 - Offre gratuite : 100 000 appels de la fonction par jour, robots compris. `robots.txt` écarte les robots des outils SEO pour cette raison.
   `_routes.json` (écrit par `pack-pages.ts`) liste les adresses qui passent par elle.
+- **Cache** : la règle Cloudflare « Cache pages until the next hourly update » (Caching > Cache Rules) garde chaque page jusqu'à la
+  minute 20, heure de la mise à jour suivante (durée calculée dans `functions/[[path]].ts`). Une page servie par ce cache n'appelle pas
+  la fonction. Le workflow vide le cache après chaque publication (droit « Zone > Cache Purge » sur la clé, variable `CLOUDFLARE_ZONE_ID`).
 - Au-delà de 1 Mo par paquet, augmenter `PACKS`.
 - `public/_redirects` : règles fixes d'abord, jokers à la fin (Cloudflare ignore les règles après la 100e suivant le premier joker).
 
